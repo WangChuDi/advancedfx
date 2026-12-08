@@ -1594,8 +1594,8 @@ u_char * __fastcall handleDeathnotice(
 		}
 
 		bool lifetimeOffsetsReady =
-		0 != AFXADDR_GET(cs2_deathmsg_lifetime_offset)
-		&& 0 != AFXADDR_GET(cs2_deathmsg_lifetimemod_offset);
+		AFXADDR_INVALID != AFXADDR_GET(cs2_client_CCSGO_HudDeathNotice_lifetime_offset)
+		&& AFXADDR_INVALID != AFXADDR_GET(cs2_client_CCSGO_HudDeathNotice_lifetimemod_offset);
 	uint8_t lifetimeOffset = 0;
 	uint8_t lifetimeModOffset = 0;
 	float *pDeathNoticeLifetime = nullptr;
@@ -1604,8 +1604,8 @@ u_char * __fastcall handleDeathnotice(
 	float orgDeathNoticeLocalPlayerLifetimeMod = 0.0f;
 
 	if (lifetimeOffsetsReady) {
-		lifetimeOffset = (uint8_t)AFXADDR_GET(cs2_deathmsg_lifetime_offset);
-		lifetimeModOffset = (uint8_t)AFXADDR_GET(cs2_deathmsg_lifetimemod_offset);
+		lifetimeOffset = (uint8_t)AFXADDR_GET(cs2_client_CCSGO_HudDeathNotice_lifetime_offset);
+		lifetimeModOffset = (uint8_t)AFXADDR_GET(cs2_client_CCSGO_HudDeathNotice_lifetimemod_offset);
 		if (nullptr != hudDeathNotice) {
 			pDeathNoticeLifetime = (float *)(hudDeathNotice + lifetimeOffset);
 			pDeathNoticeLocalPlayerLifetimeMod = (float *)(hudDeathNotice + lifetimeModOffset);
