@@ -7,6 +7,12 @@
 - **POV 实现**：`AfxHookSource2/MirvPovBuyMenu.cpp` 更新精确 client hash 门槛及上述 helper，保留 creator 注册引用和 unwind 校验。仍在主 POV 与购买菜单模拟开启、目标活着、录像记录菜单打开、本机无相应面板时自动派发；关闭、切人和 seek 清理不变。上游地址表重构合入时保留 fork 的 Panorama/死亡提示及监听回调，不在原生事件派发后访问事件对象。无新增效果或开关。
 - **验证**：基于安装 DLL，比对旧/新函数反汇编、PE 与 schema；87 个 POV 字面签名均有模块命中，并检查 MVP 调用链、语音地点缓存、杀敌奖励 TextMsg 和 HudMoney 关键调用关系。未启动 CS2/HLAE、安装 DLL 或播放录像，不把静态结果视为游戏内验证。
 
+### 同构建：上游 demo 时钟修复的合并核对
+
+沿用本节 build 和 `engine2.dll` 哈希。`AfxHookSource2/addresses.cpp` 的 `AdvanceTime` 入口签名唯一命中 `0x226560`；其内部 `0x2265DA` 调用未 hook 的 `0x225480`，后者 `0x2255DD` 读取 host framerate（`+0x14C`）。其余三个原生字段候选由函数内的指令位移解析：tick interval `+0x140`、remainder `+0xF0`、mode `+0x160`。
+
+`AfxHookSource2/MirvFix.cpp` 的上游 detour 仅在 demo 暂停且未录像、或首次录制帧时尝试归零时钟余量；还要求 tick interval 匹配、mode 为 `0/3`，且余量有限并落在 `[0, interval)`。它不属于 `mirv_pov`，可用 `mirv_fix demoClock 0|1` 独立控制；上游在 hook 安装成功后默认启用，录制结束会清除等待的录制回调。合并时补上地址缺失报告语句的分号以通过编译。仅做静态与构建检查，未验证录像时钟表现。
+
 ## 2026-11-24：恢复 CS2 1.42.0.1 的 POV 购买菜单
 
 - **构建**：本机 Steam Build `26879581`，`StateFlags=4`，目标 Build ID 与已安装一致。`client.dll` SHA-256 `afe9cf1ffd9770831bedb0e6fc51e3f217b77358b8b537539ba1a1cd38502493`，image base `0x180000000`，image size `0x2996000`；`panorama.dll` SHA-256 `5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6`。以下地址为 RVA，分析 VA 为模块首选基址加 RVA。
