@@ -19,8 +19,8 @@ namespace {
 // This adapter is intentionally tied to the analyzed build. Never apply
 // these RVAs/ABI layouts to an unknown client DLL.
 constexpr unsigned char kClientHash[] = {
-    0xaf,0xe9,0xcf,0x1f,0xfd,0x97,0x70,0x83,0x1b,0xed,0xb0,0xe6,0xfc,0x51,0xe3,0xf2,
-    0x17,0xb7,0x73,0x58,0xb8,0xb5,0x37,0x53,0x9b,0xa1,0xa1,0xcd,0x38,0x50,0x24,0x93
+    0x18,0x91,0x43,0x28,0x73,0xac,0xa0,0x46,0xf4,0x15,0x47,0x1b,0xec,0x24,0x15,0x41,
+    0x0c,0xba,0x73,0xc4,0x4b,0xaa,0x97,0x13,0xdb,0x42,0xc3,0x7f,0x05,0x47,0x53,0x73
 };
 constexpr uintptr_t kOpenEventCreatorRva = 0xDB3410;
 constexpr uintptr_t kOpenEventCreatorReferenceRva = 0xFFFB4;
@@ -513,7 +513,7 @@ void * ObservedLoadout(void * inventory, unsigned int team, unsigned int slot) {
             auto record = records + i * 56;
             if(Field<uint16_t>(record, 48) == team && Field<uint16_t>(record, 50) == slot) {
                 auto item = reinterpret_cast<void * (__fastcall *)(void *, unsigned int, int, int)>(
-                    g_Base + 0x11381E0)(manager, Field<uint16_t>(record, 52), 0, 0);
+                    g_Base + 0x11382D0)(manager, Field<uint16_t>(record, 52), 0, 0);
                 if(item) { ++g_LoadoutHits; return item; }
             }
         }
@@ -788,7 +788,7 @@ void MirvPovBuyMenu_Initialize(HMODULE module) {
         return;
     }
     g_Base = base;
-    reinterpret_cast<void (__fastcall *)(uint16_t *, const char *)>(g_Base + 0x1786CD0)(
+    reinterpret_cast<void (__fastcall *)(uint16_t *, const char *)>(g_Base + 0x1786DC0)(
         &g_HudWashClass, "hud-colorize-wash");
     g_Open = reinterpret_cast<PanelFn>(g_Base + 0xDB6B80);
     g_Close = reinterpret_cast<PanelFn>(g_Base + 0xD9FD60);
@@ -814,10 +814,10 @@ void MirvPovBuyMenu_Initialize(HMODULE module) {
         && gloveOffsets.m_nEconGlovesChanged == 0x1D50;
     if(g_GlovesSupported) {
         g_UpdatePreview = reinterpret_cast<UpdatePreviewFn>(g_Base + 0xE67EE0);
-        g_CopyItem = reinterpret_cast<CopyItemFn>(g_Base + 0x1186C60);
-        g_EqualItems = reinterpret_cast<EqualItemsFn>(g_Base + 0x11877B0);
-        g_ClearItem = reinterpret_cast<ClearItemFn>(g_Base + 0x119D300);
-        g_IsGloves = reinterpret_cast<ItemPredicateFn>(g_Base + 0x119D3A0);
+        g_CopyItem = reinterpret_cast<CopyItemFn>(g_Base + 0x1186D50);
+        g_EqualItems = reinterpret_cast<EqualItemsFn>(g_Base + 0x11878A0);
+        g_ClearItem = reinterpret_cast<ClearItemFn>(g_Base + 0x119D3F0);
+        g_IsGloves = reinterpret_cast<ItemPredicateFn>(g_Base + 0x119D490);
     }
     g_InputSupported = DiagnosticPanoramaSupported();
     g_KeyInput = reinterpret_cast<KeyInputFn>(g_Base + 0xDAC6E0);

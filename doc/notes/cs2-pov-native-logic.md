@@ -1,5 +1,12 @@
 # CS2 POV：游戏原生逻辑与修复记录
 
+## 2026-12-08：恢复 Steam Build 27215354 的 POV 购买菜单
+
+- **构建**：CS2 `1.42.0.1`，Steam Build `27215354`。`client.dll` SHA-256 `1891432873aca046f415471bec2415410cba73c44baa9713db42c37f05475373`，image base `0x180000000`，image size `0x2996000`；`engine2.dll` SHA-256 `8db14ab85e412fc481b9f43c9cba503abb991bca006fec69a677c82ba5d31cb1`，image base `0x180000000`。Panorama、SchemaSystem 与 SoundSystem 的 SHA-256 不变。以下为 RVA，分析 VA 为模块基址加 RVA。
+- **原生行为**：购买菜单注册引用 `0xFFFB4` 仍指向未被 detour 的 creator `0xDB3410`，它以 `0x272DC60` 的 UI engine 解析弱引用；原生 Open/Close detour 入口仍为 `0xDB6B80/0xD9FD60`。核对了注册指令、函数边界、原生菜单的 UI engine/促销/class symbol 引用和 schema（`0x15EA/0x17A0/0x179D/0x1D50`）。装备读取和手套预览用的六个 helper 移动：物品定义 `0x11381E0 → 0x11382D0`、copy/equal/clear/is-gloves `0x1186C60/0x11877B0/0x119D300/0x119D3A0 → 0x1186D50/0x11878A0/0x119D3F0/0x119D490`、HUD class symbol interner `0x1786CD0 → 0x1786DC0`。
+- **POV 实现**：`AfxHookSource2/MirvPovBuyMenu.cpp` 更新精确 client hash 门槛及上述 helper，保留 creator 注册引用和 unwind 校验。仍在主 POV 与购买菜单模拟开启、目标活着、录像记录菜单打开、本机无相应面板时自动派发；关闭、切人和 seek 清理不变。上游地址表重构合入时保留 fork 的 Panorama/死亡提示及监听回调，不在原生事件派发后访问事件对象。无新增效果或开关。
+- **验证**：基于安装 DLL，比对旧/新函数反汇编、PE 与 schema；87 个 POV 字面签名均有模块命中，并检查 MVP 调用链、语音地点缓存、杀敌奖励 TextMsg 和 HudMoney 关键调用关系。未启动 CS2/HLAE、安装 DLL 或播放录像，不把静态结果视为游戏内验证。
+
 ## 2026-11-24：恢复 CS2 1.42.0.1 的 POV 购买菜单
 
 - **构建**：本机 Steam Build `26879581`，`StateFlags=4`，目标 Build ID 与已安装一致。`client.dll` SHA-256 `afe9cf1ffd9770831bedb0e6fc51e3f217b77358b8b537539ba1a1cd38502493`，image base `0x180000000`，image size `0x2996000`；`panorama.dll` SHA-256 `5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6`。以下地址为 RVA，分析 VA 为模块首选基址加 RVA。
