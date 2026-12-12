@@ -1,5 +1,11 @@
 # CS2 POV：游戏原生逻辑与修复记录
 
+## 2026-12-11：合并上游 Panorama 样式命令
+
+- **构建**：CS2 `1.42.0.1`，Steam Build `27215354`。`client.dll` SHA-256 `1891432873aca046f415471bec2415410cba73c44baa9713db42c37f05475373`，`panorama.dll` SHA-256 `5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6`。两个文件的首选映像基址为 `0x180000000`。
+- **原生入口**：`AfxHookSource2/addresses.cpp` 的两个签名各有一个命中。`client.dll` RVA `0x1786D98`（分析 VA `0x181786D98`）为 `MakeSymbol` 调用序列，解码得到 vtable slot `114`。上游取相邻 slot `115` 用作 `FindSymbol`。`panorama.dll` RVA `0x194D70`（分析 VA `0x180194D70`）为上游 `SetPropertyOwned` 签名命中的函数入口。这些入口供 `mirv_panorama` 查询类名和设置样式直接调用，合并没有新增 detour。
+- **合并范围**：`AfxHookSource2/Panorama.cpp` 的上游样式帮助、面板匹配、设置与重置命令复用 fork 的 HUD 和 UI 引擎指针。`DeathMsg.cpp`、`MirvPanorama.cpp` 和 `MirvPov*` 保留 fork 的死亡通知、面板查找和样式路径。匹配检查覆盖了签名和 `MakeSymbol` 的 slot，未逐项验证上游的 `FindSymbol`、样式工厂、重置和重绘 vtable 调用，也未在游戏内执行命令。
+
 ## 2026-12-08：恢复 Steam Build 27215354 的 POV 购买菜单
 
 - **构建**：CS2 `1.42.0.1`，Steam Build `27215354`。`client.dll` SHA-256 `1891432873aca046f415471bec2415410cba73c44baa9713db42c37f05475373`，image base `0x180000000`，image size `0x2996000`；`engine2.dll` SHA-256 `8db14ab85e412fc481b9f43c9cba503abb991bca006fec69a677c82ba5d31cb1`，image base `0x180000000`。Panorama、SchemaSystem 与 SoundSystem 的 SHA-256 不变。以下为 RVA，分析 VA 为模块基址加 RVA。

@@ -72,6 +72,7 @@ AFXADDR_DEF_INVALID(cs2_client_CPanel2D_GetClientClass_vtable_idx)
 AFXADDR_DEF_INVALID(cs2_client_CUIPanel_GetAttributeString_vtable_idx)
 AFXADDR_DEF_INVALID(cs2_client_CUIPanel_SetAttributeString_vtable_idx)
 AFXADDR_DEF_INVALID(cs2_client_CUIEngine_MakeSymbol_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_client_CUIEngine_FindSymbol_vtable_idx)
 AFXADDR_DEF(cs2_client_g_pHudPanel)
 AFXADDR_DEF(cs2_client_g_pUIEngine)
 
@@ -142,7 +143,7 @@ AFXADDR_DEF_INVALID(cs2_client_CUIPanel_m_pClientPanel_offset)
 AFXADDR_DEF_INVALID(cs2_client_CUIPanel_m_pchID_offset)
 AFXADDR_DEF_INVALID(cs2_client_CUIPanel_m_vecChildren_offset)
 AFXADDR_DEF_INVALID(cs2_client_CUIPanel_m_PanelStyle_offset)
-AFXADDR_DEF_INVALID(cs2_client_CUIPanel_m_Flags_offset)
+AFXADDR_DEF_INVALID(cs2_client_CUIPanel_m_vecClasses_offset)
 AFXADDR_DEF_INVALID(cs2_client_CViewSetup_m_nWidth_offset)
 AFXADDR_DEF_INVALID(cs2_client_CViewSetup_m_nHeight_offset)
 AFXADDR_DEF_INVALID(cs2_client_CViewSetup_m_flFov_offset)
@@ -157,10 +158,22 @@ AFXADDR_DEF(cs2_panorama_CStylePropertyBackgroundColor_Parse)
 AFXADDR_DEF(cs2_panorama_CStylePropertyBorder_Parse)
 AFXADDR_DEF(cs2_panorama_CStylePropertyWashColor_Clone)
 AFXADDR_DEF(cs2_panorama_CStylePropertyWashColor_Parse)
-AFXADDR_DEF(cs2_panorama_CStylePropertyOpacity_vtable)
 AFXADDR_DEF(cs2_panorama_CStyleSymbol_Resolve)
 AFXADDR_DEF(cs2_panorama_g_StylePropertySymbols)
-AFXADDR_DEF(cs2_panorama_CPanelStyle_SetStyleProperty)
+AFXADDR_DEF(cs2_panorama_CPanelStyle_SetPropertyOwned)
+AFXADDR_DEF_INVALID(cs2_panorama_CUIEngine_UIStyleFactory_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_IUIStyleFactory_BRegisteredAlias_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_IUIStyleFactory_GetPropertyNameForAlias_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_IUIStyleFactory_CreateStyleProperty_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_IUIStyleFactory_FreeStyleProperty_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_IUIStyleFactory_GetSortedPropertyAndAliasNames_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CStyleProperty_Parse_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CStyleProperty_GetDescription_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CPanelStyle_ClearProperty_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CPanelStyle_ClearAllProperties_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CUIPanel_ApplyStyles_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CUIPanel_AfterStylesApplied_vtable_idx)
+AFXADDR_DEF_INVALID(cs2_panorama_CUIPanel_MarkLayoutDirty_vtable_idx)
 AFXADDR_DEF_INVALID(cs2_panorama_CStylePropertyForegroundColor_m_Color_offset)
 AFXADDR_DEF_INVALID(cs2_panorama_CStylePropertyBackgroundColor_m_Color_offset)
 AFXADDR_DEF_INVALID(cs2_panorama_CStylePropertyBorder_m_rgColor_offset)
@@ -758,8 +771,12 @@ LAB_1809a7de1
 	else ADDR_MISSING(cs2_client_CUIPanel_SetAttributeString_vtable_idx);
 
 	// "Can\'t call Panorama Symbol constructor outside panorama.dll until UIEngine is i nitialized! Symbol: %s"
-	if (AfxAddr addr = FindPattern(textRange, "48 8B 01 4C 8B C3 BA ?? ?? ?? ?? FF 90 ?? ?? ?? ?? 48 8B 5C 24 ?? 66 89 07"))
-		AFXADDR_SET(cs2_client_CUIEngine_MakeSymbol_vtable_idx, ResolveVtableIdx32(addr, 13));
+	// these are one after each other
+	if (AfxAddr addr = FindPattern(textRange, "48 8B 01 4C 8B C3 BA ?? ?? ?? ?? FF 90 ?? ?? ?? ?? 48 8B 5C 24 ?? 66 89 07")) {
+		AfxAddr makeSymbolIdx = ResolveVtableIdx32(addr, 13);
+		AFXADDR_SET(cs2_client_CUIEngine_MakeSymbol_vtable_idx, makeSymbolIdx);
+		AFXADDR_SET(cs2_client_CUIEngine_FindSymbol_vtable_idx, makeSymbolIdx + 1);
+	}
 	else ADDR_MISSING(cs2_client_CUIEngine_MakeSymbol_vtable_idx);
 
 	// function has "file://{resources}/layout/hud/hud.xml" string and also references CCSGO_Hud vftable
@@ -1103,14 +1120,19 @@ LAB_1809a7de1
 	AFXADDR_SET(cs2_client_SmokeConstantBuffer_count_offset, 0x9b0);
 	AFXADDR_SET(cs2_client_SmokeConstantBuffer_perSmokeValue_offset, 0x508);
 
-	// Panorama (credit https://github.com/danielkrupinski/Osiris)
-	// Of the class returned by cs2_client_CPanel2D_GetClientClass_vtable_idx.
+	// credit https://github.com/danielkrupinski/Osiris
 	AFXADDR_SET(cs2_client_CPanel2D_ClientClass_pszName_offset, 0x8);
 	AFXADDR_SET(cs2_client_CUIPanel_m_pClientPanel_offset, 0x8); // CPanel2D *
 	AFXADDR_SET(cs2_client_CUIPanel_m_pchID_offset, 0x10);
 	AFXADDR_SET(cs2_client_CUIPanel_m_vecChildren_offset, 0x28);
 	AFXADDR_SET(cs2_client_CUIPanel_m_PanelStyle_offset, 0x68);
-	AFXADDR_SET(cs2_client_CUIPanel_m_Flags_offset, 0x11c);
+	// find vtable function that has "CUIPanel::RemoveClasses" and go to next one, then see
+	// do {
+    //   *(undefined2 *)(local_30 + lVar2 * 2) =
+    //        *(undefined2 *)((this->CUIPanel_data).offset_0x158 + lVar2 * 2);
+    //   lVar2 = lVar2 + 1;
+    // } while (lVar2 < iVar1);
+	AFXADDR_SET(cs2_client_CUIPanel_m_vecClasses_offset, 0x158);
 
 	// CViewSetup, see cs2_client_CViewRender_SetUpView_IsPlayingDemo.
 	AFXADDR_SET(cs2_client_CViewSetup_m_nWidth_offset, 0x434);
@@ -1138,6 +1160,14 @@ void Addresses_InitPanoramaDll(AfxAddr panoramaDll) {
 
 	const size_t CStyleProperty_Clone_vtable_idx = 1;
 	const size_t CStyleProperty_Parse_vtable_idx = 6;
+	// in the very beginning of else block near "Invalid value for property \'%s\': %s"
+	// cVar1 = (**(code **)(*plVar6 + 0x30))(plVar6,bVar13,local_428);
+	// if (cVar1 == '\0') {
+	AFXADDR_SET(cs2_panorama_CStyleProperty_Parse_vtable_idx, CStyleProperty_Parse_vtable_idx);
+
+	// called in dump_panorama_css_properties, references "=== %s ===\n"
+	//   uVar7 = (**(code **)(*plVar4 + 0x60))(plVar4, uVar9 & 0xff);
+	AFXADDR_SET(cs2_panorama_CStyleProperty_GetDescription_vtable_idx, 12);
 
 	if (AfxAddr addr = FindVtableFn(panoramaDll, ".?AVCStylePropertyForegroundColor@panorama@@", CStyleProperty_Parse_vtable_idx))
 		AFXADDR_SET(cs2_panorama_CStylePropertyForegroundColor_Parse, addr);
@@ -1159,9 +1189,21 @@ void Addresses_InitPanoramaDll(AfxAddr panoramaDll) {
 		AFXADDR_SET(cs2_panorama_CStylePropertyWashColor_Parse, addr);
 	else ADDR_MISSING(cs2_panorama_CStylePropertyWashColor_Parse);
 
-	if (AfxAddr addr = FindClassVtable((HMODULE)panoramaDll, ".?AVCStylePropertyOpacity@panorama@@", 0, 0))
-		AFXADDR_SET(cs2_panorama_CStylePropertyOpacity_vtable, addr);
-	else ADDR_MISSING(cs2_panorama_CStylePropertyOpacity_vtable);
+	// called after parse succeeds, see near "Invalid value for property \'%s\': %s"
+	if (AfxAddr addr = FindPattern(textRange, "48 89 5C 24 ?? 55 56 57 48 83 EC ?? 48 8B 41 78 33 DB 48 8B"))
+		AFXADDR_SET(cs2_panorama_CPanelStyle_SetPropertyOwned, addr);
+	else ADDR_MISSING(cs2_panorama_CPanelStyle_SetPropertyOwned);
+
+	// CUIEngine::UIStyleFactory(), called at the start of dump_panorama_css_properties, references "=== %s ===\n"
+	//   factory = (**(code **)(*g_pUIEngine + 0x2d8))();
+	AFXADDR_SET(cs2_panorama_CUIEngine_UIStyleFactory_vtable_idx, 91);
+
+	// vtable for CStyleFactoryWrapper is just 7 functions, doubt these would change, but it can be compared to panorama in cs2 1.42.0.1
+	AFXADDR_SET(cs2_panorama_IUIStyleFactory_BRegisteredAlias_vtable_idx, 1);
+	AFXADDR_SET(cs2_panorama_IUIStyleFactory_GetPropertyNameForAlias_vtable_idx, 2);
+	AFXADDR_SET(cs2_panorama_IUIStyleFactory_CreateStyleProperty_vtable_idx, 3);
+	AFXADDR_SET(cs2_panorama_IUIStyleFactory_FreeStyleProperty_vtable_idx, 5);
+	AFXADDR_SET(cs2_panorama_IUIStyleFactory_GetSortedPropertyAndAliasNames_vtable_idx, 6);
 
 	// Resolve style properties through Panorama's own lookup function. This
 	// avoids depending on the private map layout for normal operation while
@@ -1193,11 +1235,26 @@ void Addresses_InitPanoramaDll(AfxAddr panoramaDll) {
 		AFXADDR_SET(cs2_panorama_g_StylePropertySymbols, ResolveRel32(addr, 7, 11));
 	else missing.Add("cs2_panorama_g_StylePropertySymbols", 0 == AFXADDR_GET(cs2_panorama_CStyleSymbol_Resolve));
 
-	// Can be found in constructor for any CStyleProperty
-	// e.g. see 44th fn in vtable for CPanelStyle
-	if (AfxAddr addr = FindPattern(textRange, "E8 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ?? EB"))
-		AFXADDR_SET(cs2_panorama_CPanelStyle_SetStyleProperty, ResolveRel32(addr, 1, 5));
-	else ADDR_MISSING(cs2_panorama_CPanelStyle_SetStyleProperty);
+	// just before "Property setter for CPanelStyle called with empty string as value for %s", look for following:
+	// if (bVar13 == bVar9) {
+	//     panorama::CPanelStyle::vfunction152(local_res18, bVar13);
+	// }
+	AFXADDR_SET(cs2_panorama_CPanelStyle_ClearProperty_vtable_idx, 151);
+	// Next after after normal clear
+	AFXADDR_SET(cs2_panorama_CPanelStyle_ClearAllProperties_vtable_idx, 152);
+	// called near "CUIPanel::AddClassesInternal - apply old dirty styles"
+	AFXADDR_SET(cs2_panorama_CUIPanel_ApplyStyles_vtable_idx, 72);
+	// go into cs2_panorama_CPanelStyle_SetPropertyOwned and then go inside final fn call, then find following
+	//
+	// in the very end
+	// (**(code **)(**(longlong **)(param_1 + 8) + 0x248)) (*(longlong **)(param_1 + 8),1,cVar4 != '\0',uVar11,0);
+	//
+	AFXADDR_SET(cs2_panorama_CUIPanel_AfterStylesApplied_vtable_idx, 73);
+	// just before that
+	// if (bVar1 == DAT_1805e262a) {
+    //     (**(code **)(**(longlong **)(param_1 + 8) + 0x298))();
+    // }
+	AFXADDR_SET(cs2_panorama_CUIPanel_MarkLayoutDirty_vtable_idx, 83);
 
 	// Colors set by the Parse / Clone functions above.
 	AFXADDR_SET(cs2_panorama_CStylePropertyForegroundColor_m_Color_offset, 0x20);
