@@ -1,5 +1,13 @@
 # CS2 POV：游戏原生逻辑与修复记录
 
+## 2026-12-17：CS2 1.42.0.2 / Steam Build 27425232
+
+- 本机 `client.dll` SHA-256 `edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df`，`panorama.dll` SHA-256 `fc2a62423f1506535747be93eb8bfd7d3606845cd089d3ccb6dc25c3833d40a9`。两者分析基址为 `0x180000000`，以下为 RVA，VA 为基址加 RVA。
+- 原生语音：ServerVoiceData 入口 `0xB41320`（VA `0x180B41320`）改用 EDX 读取消息 `+0x40`。先按 `0x100` 取 `+0x6C` 的实体编号，否则按 `0x80` 取 `+0x68` 的 slot 并加一，缺失或无效值保留 -1。展示调用返回点 `0xB415D8`，状态 getter 和更新 helper 分别为 `0xC072F0` 和 `0xC193E0`。`MirvPovVoice.cpp::MirvPov_ResolveVoiceHud` 仅更新 ServerVoiceData detour 的入口签名，保留原生消息、解码和播放路径。
+- 原生菜单：`0xFFFB4` 的 `48 8D 05 A5 34 CB 00` 指向未 hook 的事件 creator `0xDB3460`，UI engine 指针移至 `0x272DC40`。Open/Close 为 `0xDB6BD0/0xD9FDB0`，Refresh/FullRefresh 为 `0xDB9F20/0xDB9FC0`，按键 `0xDAC730`。核对注册引用、函数边界、归一化指令和全局引用；Close 中栈上立即数由 `0x5B2` 改为 `0x5B0`，未推断其用途。促销与不可购买/余额不足标识仍为 `0x2526F40`、`0x25C19D0/0x25C19CC`。
+- `MirvPovBuyMenu.cpp` 更新两个精确哈希、菜单 detour 和装备/手套预览 helper 地址。保留目标存活、录像菜单打开、本地无面板时才自动派发及关闭/切人清理。核对 schema `0x15EA/0x17A0/0x179D/0x1D50`，Panorama `CUIPanel` 表 `0x4CCFF8` 的 31/32/165/166/178/179/203/204/206/207 槽及 `CUIWindowInput` 表 `0x4D4E80` 的 19/22 槽仍符合原检查；不放宽未知版本限制。
+- 静态检查：87 个 POV 字面签名均有命中，新的语音入口在 client 唯一命中。未安装 DLL 或启动游戏，未验证录像中的语音展示、菜单焦点与预览效果。
+
 ## 2026-12-11：合并上游 Panorama 样式命令
 
 - **构建**：CS2 `1.42.0.1`，Steam Build `27215354`。`client.dll` SHA-256 `1891432873aca046f415471bec2415410cba73c44baa9713db42c37f05475373`，`panorama.dll` SHA-256 `5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6`。两个文件的首选映像基址为 `0x180000000`。

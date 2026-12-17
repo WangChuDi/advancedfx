@@ -19,10 +19,10 @@ namespace {
 // This adapter is intentionally tied to the analyzed build. Never apply
 // these RVAs/ABI layouts to an unknown client DLL.
 constexpr unsigned char kClientHash[] = {
-    0x18,0x91,0x43,0x28,0x73,0xac,0xa0,0x46,0xf4,0x15,0x47,0x1b,0xec,0x24,0x15,0x41,
-    0x0c,0xba,0x73,0xc4,0x4b,0xaa,0x97,0x13,0xdb,0x42,0xc3,0x7f,0x05,0x47,0x53,0x73
+    0xed,0xbc,0x26,0xe5,0xcc,0x46,0x5f,0xd1,0x61,0xcd,0x5c,0xd6,0xf8,0x3c,0x2a,0xd2,
+    0xe6,0xb5,0x49,0xad,0xc8,0x2b,0x19,0x84,0x31,0xd2,0xdf,0x67,0x11,0x08,0xc1,0xdf
 };
-constexpr uintptr_t kOpenEventCreatorRva = 0xDB3410;
+constexpr uintptr_t kOpenEventCreatorRva = 0xDB3460;
 constexpr uintptr_t kOpenEventCreatorReferenceRva = 0xFFFB4;
 template<class T> T & Field(void * p, size_t offset) {
     return *reinterpret_cast<T *>(static_cast<unsigned char *>(p) + offset);
@@ -115,7 +115,7 @@ void * FindPanelByClass(void * panel, const char * className, int depth = 0) {
 // Native Panorama weak handles keep restoration safe across layout teardown.
 void * ResolveUi(uint64_t handle) {
     if(!g_Base || handle == 0xFFFFFFFF00000000ULL) return nullptr;
-    auto engine = *reinterpret_cast<void **>(g_Base + 0x272DC60);
+    auto engine = *reinterpret_cast<void **>(g_Base + 0x272DC40);
     return engine ? reinterpret_cast<void * (__fastcall *)(void *, uint64_t *)>(
         Field<void **>(engine, 0)[34])(engine, &handle) : nullptr;
 }
@@ -233,7 +233,7 @@ bool Visible(void * menu) {
 }
 void * ResolveMenu() {
     if(!g_Base || g_MenuHandle == 0xFFFFFFFF00000000ULL) return nullptr;
-    void * engine = *reinterpret_cast<void **>(g_Base + 0x272DC60);
+    void * engine = *reinterpret_cast<void **>(g_Base + 0x272DC40);
     if(!engine) return nullptr;
     auto panel = reinterpret_cast<void * (__fastcall *)(void *, uint64_t *)>(
         Field<void **>(engine, 0)[34])(engine, &g_MenuHandle);
@@ -241,7 +241,7 @@ void * ResolveMenu() {
     return reinterpret_cast<void * (__fastcall *)(void *)>(Field<void **>(panel, 0)[8])(panel);
 }
 void CacheMenu(void * menu) {
-    void * engine = *reinterpret_cast<void **>(g_Base + 0x272DC60);
+    void * engine = *reinterpret_cast<void **>(g_Base + 0x272DC40);
     auto panel = reinterpret_cast<void * (__fastcall *)(void *)>(Field<void **>(menu, 0)[0])(menu);
     uint64_t handle = 0xFFFFFFFF00000000ULL;
     g_MenuHandle = *reinterpret_cast<uint64_t * (__fastcall *)(void *, uint64_t *, void *)>(
@@ -280,8 +280,8 @@ bool DiagnosticPanoramaSupported() {
     auto module = GetModuleHandleW(L"panorama.dll");
     if(module && module != checked) {
         constexpr unsigned char expected[] = {
-            0x5b,0x88,0xe7,0x87,0x3c,0x1d,0x86,0x0b,0x6b,0xfe,0x06,0xe9,0x49,0x55,0x71,0x42,
-            0xac,0x40,0xb0,0xa3,0xc4,0xff,0xdf,0x99,0x0d,0x59,0x1d,0x7d,0xaa,0x50,0xbe,0xf6
+            0xfc,0x2a,0x62,0x42,0x3f,0x15,0x06,0x53,0x57,0x47,0xbe,0x93,0xeb,0x8b,0xfd,0x7d,
+            0x36,0x06,0x84,0x5c,0xd0,0x89,0xd3,0xcc,0xb6,0xdc,0x25,0xc3,0x83,0x3d,0x40,0xa9
         };
         supported = MatchesBuild(module, expected);
         checked = module;
@@ -470,7 +470,7 @@ void PrintBuySnapshots() {
     }
 }
 bool DispatchOpenEvent() {
-    void * engine = *reinterpret_cast<void **>(g_Base + 0x272DC60);
+    void * engine = *reinterpret_cast<void **>(g_Base + 0x272DC40);
     if(!engine) return false;
     void * event = nullptr;
     reinterpret_cast<EventFn>(g_Base + kOpenEventCreatorRva)(&event, nullptr);
@@ -513,7 +513,7 @@ void * ObservedLoadout(void * inventory, unsigned int team, unsigned int slot) {
             auto record = records + i * 56;
             if(Field<uint16_t>(record, 48) == team && Field<uint16_t>(record, 50) == slot) {
                 auto item = reinterpret_cast<void * (__fastcall *)(void *, unsigned int, int, int)>(
-                    g_Base + 0x11382D0)(manager, Field<uint16_t>(record, 52), 0, 0);
+                    g_Base + 0x1139640)(manager, Field<uint16_t>(record, 52), 0, 0);
                 if(item) { ++g_LoadoutHits; return item; }
             }
         }
@@ -788,24 +788,24 @@ void MirvPovBuyMenu_Initialize(HMODULE module) {
         return;
     }
     g_Base = base;
-    reinterpret_cast<void (__fastcall *)(uint16_t *, const char *)>(g_Base + 0x1786DC0)(
+    reinterpret_cast<void (__fastcall *)(uint16_t *, const char *)>(g_Base + 0x1788130)(
         &g_HudWashClass, "hud-colorize-wash");
-    g_Open = reinterpret_cast<PanelFn>(g_Base + 0xDB6B80);
-    g_Close = reinterpret_cast<PanelFn>(g_Base + 0xD9FD60);
-    g_Refresh = reinterpret_cast<PanelFn>(g_Base + 0xDB9ED0);
-    g_FullRefresh = reinterpret_cast<PanelFn>(g_Base + 0xDB9F70);
-    g_Hover = reinterpret_cast<PanelFn>(g_Base + 0xDC1220);
-    g_Think = reinterpret_cast<PanelFn>(g_Base + 0xDA80B0);
+    g_Open = reinterpret_cast<PanelFn>(g_Base + 0xDB6BD0);
+    g_Close = reinterpret_cast<PanelFn>(g_Base + 0xD9FDB0);
+    g_Refresh = reinterpret_cast<PanelFn>(g_Base + 0xDB9F20);
+    g_FullRefresh = reinterpret_cast<PanelFn>(g_Base + 0xDB9FC0);
+    g_Hover = reinterpret_cast<PanelFn>(g_Base + 0xDC1270);
+    g_Think = reinterpret_cast<PanelFn>(g_Base + 0xDA8100);
     g_GetPawn = reinterpret_cast<GetterFn>(g_Base + 0x96AC20);
     g_GetController = reinterpret_cast<GetterFn>(g_Base + 0x96ABE0);
     g_Loadout = reinterpret_cast<LoadoutFn>(g_Base + 0x904580);
     g_LoadoutHover = reinterpret_cast<LoadoutFn>(g_Base + 0x9044E0);
-    g_Write = reinterpret_cast<WriteFn>(g_Base + 0xC908D0);
-    g_Purchase = reinterpret_cast<PurchaseFn>(g_Base + 0xDA8F70);
-    g_Sell = reinterpret_cast<SellFn>(g_Base + 0xDA92B0);
-    g_Model = reinterpret_cast<ModelFn>(g_Base + 0xDBFA30);
-    g_Select = reinterpret_cast<SelectFn>(g_Base + 0xDB6420);
-    g_SetModel = reinterpret_cast<SetModelFn>(g_Base + 0xE5E770);
+    g_Write = reinterpret_cast<WriteFn>(g_Base + 0xC908F0);
+    g_Purchase = reinterpret_cast<PurchaseFn>(g_Base + 0xDA8FC0);
+    g_Sell = reinterpret_cast<SellFn>(g_Base + 0xDA9300);
+    g_Model = reinterpret_cast<ModelFn>(g_Base + 0xDBFA80);
+    g_Select = reinterpret_cast<SelectFn>(g_Base + 0xDB6470);
+    g_SetModel = reinterpret_cast<SetModelFn>(g_Base + 0xE5E7C0);
     // Optional independently gated effect; unknown glove schema leaves the
     // existing buy-menu simulation available with native preview cosmetics.
     const auto & gloveOffsets = g_clientDllOffsets.C_CSPlayerPawn;
@@ -813,14 +813,14 @@ void MirvPovBuyMenu_Initialize(HMODULE module) {
         && gloveOffsets.m_bNeedToReApplyGloves == 0x179D
         && gloveOffsets.m_nEconGlovesChanged == 0x1D50;
     if(g_GlovesSupported) {
-        g_UpdatePreview = reinterpret_cast<UpdatePreviewFn>(g_Base + 0xE67EE0);
-        g_CopyItem = reinterpret_cast<CopyItemFn>(g_Base + 0x1186D50);
-        g_EqualItems = reinterpret_cast<EqualItemsFn>(g_Base + 0x11878A0);
-        g_ClearItem = reinterpret_cast<ClearItemFn>(g_Base + 0x119D3F0);
-        g_IsGloves = reinterpret_cast<ItemPredicateFn>(g_Base + 0x119D490);
+        g_UpdatePreview = reinterpret_cast<UpdatePreviewFn>(g_Base + 0xE67F30);
+        g_CopyItem = reinterpret_cast<CopyItemFn>(g_Base + 0x11880C0);
+        g_EqualItems = reinterpret_cast<EqualItemsFn>(g_Base + 0x1188C10);
+        g_ClearItem = reinterpret_cast<ClearItemFn>(g_Base + 0x119E760);
+        g_IsGloves = reinterpret_cast<ItemPredicateFn>(g_Base + 0x119E800);
     }
     g_InputSupported = DiagnosticPanoramaSupported();
-    g_KeyInput = reinterpret_cast<KeyInputFn>(g_Base + 0xDAC6E0);
+    g_KeyInput = reinterpret_cast<KeyInputFn>(g_Base + 0xDAC730);
     if(g_InputSupported) g_InputFocus = reinterpret_cast<InputFocusFn>(
         reinterpret_cast<uintptr_t>(GetModuleHandleW(L"panorama.dll")) + 0x13A610);
     DetourTransactionBegin();
