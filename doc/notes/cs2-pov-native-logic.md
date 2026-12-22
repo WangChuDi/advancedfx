@@ -1,5 +1,12 @@
 # CS2 POV：游戏原生逻辑与修复记录
 
+## 2026-12-22 恢复 CS2 1.42.0.2 的 POV 语音发言提示
+
+- **构建**　CS2 `1.42.0.2`，Steam Build `27459479`。`client.dll` SHA-256 `edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df`，首选映像基址 `0x180000000`。
+- **原生入口**　`ServerVoiceData` 处理收到的语音消息。原 42 字节签名在本版零命中，栈帧建立后的寄存器分配已变。保留前 26 字节（截至 `48 81 EC C8 00 00 00`）后唯一命中 RVA `0xB41320`（分析 VA `0x180B41320`），与 `.pdata` 函数起点一致。发言提示的检查序列唯一命中 RVA `0xB415B6`，`IsPlayingDemo` 间接调用 `FF 90 50 01 00 00` 对应 vtable slot `42`（`0x150 / 8`），返回地址为该处加 `0x22`（VA `0x180B415D8`）。直接调用的两个辅助函数 `VoiceStatus` getter（RVA `0xC072F0`，VA `0x180C072F0`）和 `UpdateSpeakerStatus`（RVA `0xC193E0`，VA `0x180C193E0`）也各命中一次，均未挂钩。
+- **POV 实现**　`AfxHookSource2/MirvPovVoice.cpp` 的 `MirvPov_ResolveVoiceHud` 缺少任一地址就会使 `MirvPov_EnsureVoiceHudHook` 提前返回。本次仅缩短 `ServerVoiceData` 签名。沿用 `IsPlayingDemo` vtable slot `42`，仅在语音功能开启且返回地址匹配时返回 false。`New_MirvPov_ServerVoiceData` 优先取实体索引 1–64 并减一，缺少该字段时取旧版槽位。先调用原函数，再在语音开启、无待清理帧且槽位通过过滤时续期发言状态 0.65 秒。倒退或前进超过 16 tick 时仍执行 `servervoice_clear` 并请求清理 3 个渲染帧。
+- **验证**　分别冷启动 Release x64 的 `d554920` 和修复版，用同一段 Ancient 本地录像和 OBS 对比。原版出现签名查找错误且无发言提示，修复后可见图标、姓名和地点。`mirv_pov_voice` 切换 team、off、enemy 再切回 team，前跳和回跳后均能重新显示相应发言者，录制时 TrueView 处于活动状态。未重测旧版客户端，未重新分析语音解码流程。
+
 ## 2026-12-11：合并上游 Panorama 样式命令
 
 - **构建**：CS2 `1.42.0.1`，Steam Build `27215354`。`client.dll` SHA-256 `1891432873aca046f415471bec2415410cba73c44baa9713db42c37f05475373`，`panorama.dll` SHA-256 `5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6`。两个文件的首选映像基址为 `0x180000000`。
