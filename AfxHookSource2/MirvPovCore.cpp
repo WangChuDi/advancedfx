@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "MirvPovCore.h"
+#include "MirvPovChat.h"
 #include "MirvPovBuyMenu.h"
 
 #include "ClientEntitySystem.h"
@@ -62,6 +63,7 @@ MirvPovDebugFeatureState g_MirvPovDebugFeatures[] = {
 	{"buymenu_gloves", true, true, true},
     {"radar", true, true},
     {"voice", true, true},
+    {"chat", true, true, true},
     {"voice_location", true, true, true},
     {"scoreboard", true, true},
     {"feedback", true, true},
@@ -161,8 +163,18 @@ bool MirvPovDebug_IsFeatureEnabled(const char * name)
 
 bool MirvPovDebug_SetFeatureEnabled(const char * name, bool enabled)
 {
-    if(nullptr != name && 0 == _stricmp(name, "all")) {
+    if(!name) return false;
+    const bool all = 0 == _stricmp(name, "all");
+    bool chatAvailable = true;
+    if(!enabled && (all || 0 == _stricmp(name, "chat"))
+        && !MirvPovChat_EnsureHooks(GetModuleHandleW(L"client.dll"))) {
+        advancedfx::Warning("mirv_pov_mod_chat: player chat filter unavailable on this build.\n");
+        if(!all) return false;
+        chatAvailable = false;
+    }
+    if(all) {
         for(auto & feature : g_MirvPovDebugFeatures) {
+            if(!chatAvailable && 0 == _stricmp(feature.name, "chat")) continue;
             feature.configured = enabled;
             if(feature.immediate) feature.active = enabled;
         }

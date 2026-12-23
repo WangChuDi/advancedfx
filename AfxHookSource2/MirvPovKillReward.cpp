@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "MirvPovKillReward.h"
+#include "MirvPovChat.h"
 
 #include "ClientEntitySystem.h"
 #include "Globals.h"
@@ -1207,21 +1208,15 @@ void MirvPovKillReward_Initialize(HMODULE clientDll)
     }
 
     if(nullptr == g_PrintHudNotice) {
-        Afx::BinUtils::MemRange textRange = Afx::BinUtils::MemRange::FromEmpty();
         Afx::BinUtils::ImageSectionsReader sections(clientDll);
         sections.Next(IMAGE_SCN_MEM_EXECUTE);
-        if(!sections.Eof()) textRange = sections.GetMemRange();
-
-        const char * sayTextHandlerPattern =
-            "48 83 EC 58 8B 42 54 83 F8 FF 74 ?? FF C8 EB ?? "
-            "B8 FF FF FF FF 4C 8B 4A 48 49 83 E1 FC 80 7A 50 00";
-        auto handlerSequence = Afx::BinUtils::FindPatternString(textRange, sayTextHandlerPattern);
-        if(!handlerSequence.IsEmpty()) {
-            auto remaining = Afx::BinUtils::MemRange(handlerSequence.Start + 1, textRange.End);
-            if(Afx::BinUtils::FindPatternString(remaining, sayTextHandlerPattern).IsEmpty()) {
+        if(!sections.Eof()) {
+            auto textRange = sections.GetMemRange();
+            const auto handler = MirvPovChat_GetSayTextHandler(clientDll);
+            if(handler && handler >= textRange.Start && handler + 0x4c <= textRange.End) {
                 uint8_t * target = nullptr;
                 if(ResolveCallTarget(
-                    reinterpret_cast<uint8_t *>(handlerSequence.Start + 0x47),
+                    reinterpret_cast<uint8_t *>(handler + 0x47),
                     textRange,
                     target)) {
                     g_PrintHudNotice = reinterpret_cast<PrintHudNotice_t>(target);

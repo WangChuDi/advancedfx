@@ -8,6 +8,8 @@ This fork improves first-person CS2 demo playback: POV HUD and radar, player voi
 
 ## How to use
 
+During demo playback, use `mirv_pov_mod 1` and `mirv_pov_mod_chat 0` to hide incoming player text while keeping radio and reward messages. Use `mirv_pov_mod_chat 1` to show subsequent messages. Existing lines expire normally. Disabling the mod restores native chat and remembers your setting for the next enable. `mirv_pov_mod_debug_feature chat 0/1` controls the same setting.
+
 The legacy `mirv_pov_debug_feature` command also works as an alias for `mirv_pov_mod_debug_feature`.
 
 **Existing configs:** Change the fork's main switch to `mirv_pov_mod` and its subcommands to `mirv_pov_mod_*` in CFG files and binds. For example, `mirv_pov_voice team` becomes `mirv_pov_mod_voice team`. Upstream uses `mirv_pov` to select a player before loading a demo. Both 0 and 1 are valid player slots. Use `mirv_pov -1` before loading a demo to follow the current spectator target with the mod.
@@ -39,6 +41,7 @@ Where a dedicated command exists, use it instead of a duplicate debug-module swi
 | Command | Feature | Default |
 | --- | --- | --- |
 | `mirv_pov_mod 0/1` | Main POV switch | Off |
+| `mirv_pov_mod_chat 0/1` | Hide / show new player text chat during demo playback | Show |
 | `mirv_pov_mod_buymenu 0/1` | Recorded buy menu, observed-player loadout and model | Off |
 | `mirv_pov_mod_scoreboard 0/1` | Recorded scoreboard-key synchronization | Off |
 | `mirv_pov_mod_death_feedback 0/1` | Death presentation and banner, with native death-camera lifecycle handling | On |

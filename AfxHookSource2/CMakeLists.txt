@@ -252,6 +252,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 
     MirvPovCore.cpp
     MirvPovCore.h
+    MirvPovChat.cpp
+    MirvPovChat.h
     MirvPovMvpMusic.cpp
     MirvPovMvpMusic.h
     MirvPovBuyMenu.cpp

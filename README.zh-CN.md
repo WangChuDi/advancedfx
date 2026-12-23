@@ -8,6 +8,8 @@
 
 ## 使用方法
 
+播放录像时先执行 `mirv_pov_mod 1`，再用 `mirv_pov_mod_chat 0` 隐藏新收到的玩家文字聊天，保留无线电和奖励提示。`mirv_pov_mod_chat 1` 恢复后续消息显示。已有文字按原有时间消失。关闭增强版会恢复游戏原生显示，下次开启时沿用当前设置。`mirv_pov_mod_debug_feature chat 0/1` 控制同一选项。
+
 旧调试命令 `mirv_pov_debug_feature` 仍可作为 `mirv_pov_mod_debug_feature` 的兼容别名使用。
 
 **旧配置迁移**：把 CFG 和按键绑定中的增强版总开关改为 `mirv_pov_mod`，独立命令统一改用 `mirv_pov_mod_*`，例如把 `mirv_pov_voice team` 改为 `mirv_pov_mod_voice team`。上游的 `mirv_pov` 在加载录像前指定玩家，0 和 1 都是有效的玩家槽位。要让增强版跟随当前观战目标，请在加载录像前用 `mirv_pov -1` 关闭上游的固定视角。
@@ -39,6 +41,7 @@ mirv_pov_mod_scoreboard 1
 | 命令 | 功能 | 默认 |
 | --- | --- | --- |
 | `mirv_pov_mod 0/1` | POV 总开关 | 关闭 |
+| `mirv_pov_mod_chat 0/1` | 隐藏 / 显示录像中新收到的玩家文字聊天 | 显示 |
 | `mirv_pov_mod_buymenu 0/1` | 同步录像中的购买菜单、被观察玩家装备与模型 | 关闭 |
 | `mirv_pov_mod_scoreboard 0/1` | 同步录像玩家计分板按键 | 关闭 |
 | `mirv_pov_mod_death_feedback 0/1` | 死亡画面与死亡面板总控制，配合原生死亡摄像机生命周期处理 | 开启 |

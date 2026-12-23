@@ -1,5 +1,11 @@
 # CS2 POV：游戏原生逻辑与修复记录
 
+## 2026-12-23：玩家文字聊天过滤（#25）
+
+- CS2 1.42.0.2，Steam Build 27459479，client.dll SHA-256 `edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df`。映像基址 `0x180000000`。以下为本机 PE 静态反汇编，未做构建和游戏验证。
+- 原生 SayText（RVA `0x11AC770`，VA `0x1811AC770`）读消息 +0x54 玩家编号、+0x50 聊天标记，再于 +0x47 调用未挂钩的显示函数 `0x11A8C30`。SayText2（RVA `0x11AC010`，VA `0x1811AC010`）先检查 demo controller +0x82，再读 +0x74 编号和 +0x70 标记，经过本地化及静音判断后在 `0x11AC636` 或 `0x11AC71C` 调用未挂钩的 `0x11A8B20`。
+- 增强版 `MirvPovChat.cpp` 通过 `48 83 EC 58 8B 42 54` 和 `48 89 4C 24 08 55 41 56 48 8D AC 24 68 F3 FF FF` 开头的完整签名定位两个入口。首次关闭聊天时要求两者唯一命中，事务安装 detour。仅在增强版开启、存在 demo 且 chat=0 时拦截标记为聊天且编号 1–64 的消息。其他消息透传。与 `MirvPovKillReward.cpp` 共享原始 SayText 地址，避免入口修改影响奖励定位。其他聊天通道、历史文字及游戏内表现未验证。
+
 ## 2026-12-23：CS2 1.42.0.2 / Steam Build 27459479，跨录像切换视角
 
 - 本机 steam.inf 为 ClientVersion 2000955、SourceRevision 11349698。client.dll SHA-256 `edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df`，panorama.dll `fc2a62423f1506535747be93eb8bfd7d3606845cd089d3ccb6dc25c3833d40a9`，engine2.dll `59de55b55ab138f7a24e0338fda0747626ac74ed43dd9c06ebc5893ae782bac2`。首选基址均为 `0x180000000`，以下 RVA 均属 client。client 和 Panorama 与 27425232 字节相同。
