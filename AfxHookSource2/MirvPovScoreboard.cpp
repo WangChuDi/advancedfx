@@ -236,7 +236,7 @@ void HookHltvParser(HMODULE clientDll)
     if(g_HltvHooked || nullptr == clientDll) return;
     size_t address = getAddress(clientDll, "48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 81 EC 80 00 00 00 49 8B E8 48 89 BC 24 A8 00 00 00 48 8B DA 4C 8D 3D ?? ?? ?? ?? 48 8B F1 45 33 F6 48 3B 5D 00 72 32 8B C3 2B 45 08 3B 45 1C 0F 84 A2 03 00 00 44 8B 4D 5C");
     if(0 == address) {
-        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_scoreboard] HLTV parser pattern not found.\n");
+        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_mod_scoreboard] HLTV parser pattern not found.\n");
         return;
     }
 
@@ -248,7 +248,7 @@ void HookHltvParser(HMODULE clientDll)
         g_HltvHooked = true;
     } else {
         g_OrgHltvParse = nullptr;
-        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_scoreboard] HLTV parser detour failed.\n");
+        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_mod_scoreboard] HLTV parser detour failed.\n");
     }
 }
 
@@ -257,7 +257,7 @@ void HookUserCommands(HMODULE clientDll)
     if(g_UserCommandsHooked || nullptr == clientDll) return;
     size_t address = getAddress(clientDll, "40 53 41 54 41 55 48 81 EC A0 00 00 00 4C 8B EA 4C 8B E1 49 8B CD 33 D2 33 DB E8 ?? ?? ?? ?? 49 63 45 48");
     if(0 == address) {
-        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_scoreboard] UserCommands handler pattern not found.\n");
+        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_mod_scoreboard] UserCommands handler pattern not found.\n");
         return;
     }
 
@@ -269,7 +269,7 @@ void HookUserCommands(HMODULE clientDll)
         g_UserCommandsHooked = true;
     } else {
         g_OrgUserCommandsHandler = nullptr;
-        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_scoreboard] UserCommands handler detour failed.\n");
+        MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_mod_scoreboard] UserCommands handler detour failed.\n");
     }
 }
 

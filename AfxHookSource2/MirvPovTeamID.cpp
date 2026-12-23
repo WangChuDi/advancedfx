@@ -42,7 +42,7 @@ bool ShouldLogTeamIdDebug()
 void LogTeamIdEntity(const char * label, CEntityInstance * entity)
 {
     if(nullptr == entity) {
-        advancedfx::Message("[mirv_pov_teamid_debug] %s=null\n", label);
+        advancedfx::Message("[mirv_pov_mod_teamid_debug] %s=null\n", label);
         return;
     }
 
@@ -59,7 +59,7 @@ void LogTeamIdEntity(const char * label, CEntityInstance * entity)
         const char * className = entity->GetClientClassName();
 
         advancedfx::Message(
-            "[mirv_pov_teamid_debug] %s=%p handle=%08X class=%s team=%d pawn=%d controller=%d observerMode=%u observerTarget=%08X pawnController=%08X\n",
+            "[mirv_pov_mod_teamid_debug] %s=%p handle=%08X class=%s team=%d pawn=%d controller=%d observerMode=%u observerTarget=%08X pawnController=%08X\n",
             label,
             entity,
             handle.ToInt(),
@@ -72,7 +72,7 @@ void LogTeamIdEntity(const char * label, CEntityInstance * entity)
             controllerHandle.ToInt());
     } __except(EXCEPTION_EXECUTE_HANDLER) {
         advancedfx::Warning(
-            "[mirv_pov_teamid_debug] %s=%p raised an exception while reading entity state.\n",
+            "[mirv_pov_mod_teamid_debug] %s=%p raised an exception while reading entity state.\n",
             label,
             entity);
     }
@@ -81,7 +81,7 @@ void LogTeamIdEntity(const char * label, CEntityInstance * entity)
 void LogTeamIdCvar(const char * name)
 {
     if(nullptr == SOURCESDK::CS2::g_pCVar) {
-        advancedfx::Message("[mirv_pov_teamid_debug] cvar %s unavailable (ICvar=null).\n", name);
+        advancedfx::Message("[mirv_pov_mod_teamid_debug] cvar %s unavailable (ICvar=null).\n", name);
         return;
     }
 
@@ -90,12 +90,12 @@ void LogTeamIdCvar(const char * name)
         ? SOURCESDK::CS2::g_pCVar->GetCvar(handle.Get())
         : nullptr;
     if(nullptr == cvar) {
-        advancedfx::Message("[mirv_pov_teamid_debug] cvar %s unavailable.\n", name);
+        advancedfx::Message("[mirv_pov_mod_teamid_debug] cvar %s unavailable.\n", name);
         return;
     }
 
     advancedfx::Message(
-        "[mirv_pov_teamid_debug] cvar %s int=%d float=%.3f bool=%d\n",
+        "[mirv_pov_mod_teamid_debug] cvar %s int=%d float=%.3f bool=%d\n",
         name,
         cvar->m_Value.m_i32Value,
         cvar->m_Value.m_flValue,
@@ -118,7 +118,7 @@ void LogTeamIdRelationship(
     const bool haveObserverState = MirvPov_GetObserverState(observerMode, observerTarget);
 
     advancedfx::Message(
-        "[mirv_pov_teamid_debug] reason=%s xray=%d autoSync=%d configuredController=%d observerState=%d observerMode=%u observerTarget=%08X nativeEnemy=%d resultEnemy=%d\n",
+        "[mirv_pov_mod_teamid_debug] reason=%s xray=%d autoSync=%d configuredController=%d observerState=%d observerMode=%u observerTarget=%08X nativeEnemy=%d resultEnemy=%d\n",
         reason,
         xray ? 1 : 0,
         GetFakePovRadarAutoSync() ? 1 : 0,
@@ -195,7 +195,7 @@ bool __fastcall GetTeamIdRelationship(CEntityInstance * nativeContext, CEntityIn
     } __except(EXCEPTION_EXECUTE_HANDLER) {
         if(ShouldLogTeamIdDebug()) {
             advancedfx::Warning(
-                "[mirv_pov_teamid_debug] exception in TeamID relationship wrapper; returning native=%d.\n",
+                "[mirv_pov_mod_teamid_debug] exception in TeamID relationship wrapper; returning native=%d.\n",
                 nativeResult ? 1 : 0);
         }
         return nativeResult;
@@ -213,7 +213,7 @@ void MirvPovTeamID_SetDebug(bool value)
 {
     g_TeamIdDebug = value;
     g_TeamIdDebugLastLogTime = 0;
-    advancedfx::Message("mirv_pov_teamid_debug %d\n", value ? 1 : 0);
+    advancedfx::Message("mirv_pov_mod_teamid_debug %d\n", value ? 1 : 0);
 }
 
 void MirvPovTeamID_ApplyPatches(HMODULE clientDll)

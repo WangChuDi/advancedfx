@@ -236,12 +236,12 @@ static void MirvPov_LoadVoiceScript()
     AfxHookSourceRs_Engine_Load(path.string().c_str());
 }
 
-CON_COMMAND(mirv_pov_teamid_debug, "Enable rate-limited mirv_pov_mod TeamID diagnostics.")
+CON_COMMAND(mirv_pov_mod_teamid_debug, "Enable rate-limited mirv_pov_mod TeamID diagnostics.")
 {
     const int argc = args->ArgC();
     if(1 == argc) {
         advancedfx::Message(
-            "mirv_pov_teamid_debug is %d.\nUsage: mirv_pov_teamid_debug <0|1>\n",
+            "mirv_pov_mod_teamid_debug is %d.\nUsage: mirv_pov_mod_teamid_debug <0|1>\n",
             MirvPovTeamID_GetDebug() ? 1 : 0);
         return;
     }
@@ -258,15 +258,15 @@ CON_COMMAND(mirv_pov_teamid_debug, "Enable rate-limited mirv_pov_mod TeamID diag
         }
     }
 
-    advancedfx::Message("Usage: mirv_pov_teamid_debug <0|1>\n");
+    advancedfx::Message("Usage: mirv_pov_mod_teamid_debug <0|1>\n");
 }
 
-CON_COMMAND(mirv_pov_mvp_music_status, "Print MVP music context and event diagnostic counters.")
+CON_COMMAND(mirv_pov_mod_mvp_music_status, "Print MVP music context and event diagnostic counters.")
 {
     MirvPovMvpMusic_PrintStatus();
 }
 
-CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov_mod feature. Features marked immediate apply now; others apply on the next enable cycle.")
+CON_COMMAND(mirv_pov_mod_debug_feature, "Configure a mirv_pov_mod feature. Features marked immediate apply now; others apply on the next enable cycle.")
 {
     const int argc = args->ArgC();
     if(1 == argc) {
@@ -286,17 +286,17 @@ CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov_mod feature. Features 
         const bool all = 0 == _stricmp(feature, "all");
 
         if(!enable && !disable) {
-            advancedfx::Warning("mirv_pov_debug_feature: value must be 0 or 1.\n");
+            advancedfx::Warning("mirv_pov_mod_debug_feature: value must be 0 or 1.\n");
             return;
         }
         if(!all && !MirvPovDebug_HasFeature(feature)) {
-            advancedfx::Warning("mirv_pov_debug_feature: unknown feature '%s'.\n", feature);
+            advancedfx::Warning("mirv_pov_mod_debug_feature: unknown feature '%s'.\n", feature);
             MirvPovDebug_PrintFeatureStates();
             return;
         }
         if(MirvPovDebug_SetFeatureEnabled(feature, enable)) {
             advancedfx::Message(
-                "mirv_pov_debug_feature %s %d%s.\n",
+                "mirv_pov_mod_debug_feature %s %d%s.\n",
                 feature,
                 enable ? 1 : 0,
                 MirvPovDebug_IsFeatureImmediate(feature) ? " (immediate)"
@@ -306,32 +306,37 @@ CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov_mod feature. Features 
     }
 
     advancedfx::Message(
-        "Usage: mirv_pov_debug_feature <feature|all> <0|1>\n"
+        "Usage: mirv_pov_mod_debug_feature <feature|all> <0|1>\n"
         "Features marked immediate apply now; mvp_music affects subsequent MVP events.\n"
         "Existing audio finishes naturally. Other changes apply after mirv_pov_mod 0, then mirv_pov_mod 1.\n");
     MirvPovDebug_PrintFeatureStates();
 }
 
-CON_COMMAND(mirv_pov_buymenu, "Sync the observed player's native buy menu during demo playback. Disabled by default; requires mirv_pov_mod.")
+CON_COMMAND(mirv_pov_debug_feature, "Compatibility alias for mirv_pov_mod_debug_feature.")
+{
+    mirv_pov_mod_debug_feature(args);
+}
+
+CON_COMMAND(mirv_pov_mod_buymenu, "Sync the observed player's native buy menu during demo playback. Disabled by default; requires mirv_pov_mod.")
 {
     if(args->ArgC() == 2) {
         const char * value = args->ArgV(1);
         if(!_stricmp(value, "1") || !_stricmp(value, "true") || !_stricmp(value, "on")) {
             MirvPovBuyMenu_SetEnabled(true);
-            advancedfx::Message("mirv_pov_buymenu enabled. Requires mirv_pov_mod 1 during demo playback.\n");
+            advancedfx::Message("mirv_pov_mod_buymenu enabled. Requires mirv_pov_mod 1 during demo playback.\n");
             return;
         }
         if(!_stricmp(value, "0") || !_stricmp(value, "false") || !_stricmp(value, "off")) {
             MirvPovBuyMenu_SetEnabled(false);
-            advancedfx::Message("mirv_pov_buymenu disabled.\n");
+            advancedfx::Message("mirv_pov_mod_buymenu disabled.\n");
             return;
         }
     }
-    advancedfx::Message("Usage: mirv_pov_buymenu <0|1>\nCurrent: %s\nDefault: disabled. Requires mirv_pov_mod 1 during demo playback.\n",
+    advancedfx::Message("Usage: mirv_pov_mod_buymenu <0|1>\nCurrent: %s\nDefault: disabled. Requires mirv_pov_mod 1 during demo playback.\n",
         MirvPovBuyMenu_IsEnabled() ? "enabled" : "disabled");
 }
 
-CON_COMMAND(mirv_pov_buymenu_status, "Inspect native POV buy menu simulation and recorded player state.")
+CON_COMMAND(mirv_pov_mod_buymenu_status, "Inspect native POV buy menu simulation and recorded player state.")
 {
     MirvPovBuyMenu_PrintStatus();
 }
@@ -352,7 +357,7 @@ CON_COMMAND(mirv_pov_mod, "POV HUD with radar, feedback, and native pickup promp
 					#if AFX_MIRV_POV_DIAGNOSTICS
 					advancedfx::Message(
 					"Current fix: killreward (HudChat: %s); radio / grenade-radio (HudChat: %s).\n"
-					"Radio mode: %d (%s). Switch: mirv_pov_radio_mode 0..6\n",
+					"Radio mode: %d (%s). Switch: mirv_pov_mod_radio_mode 0..6\n",
 					MirvPovKillReward_IsAvailable() ? "available" : "unavailable",
 					MirvPovRadio_IsAvailable() ? "available" : "unavailable",
 						MirvPovRadio_GetMode(),
@@ -372,30 +377,30 @@ CON_COMMAND(mirv_pov_mod, "POV HUD with radar, feedback, and native pickup promp
 			"  true  - Enable POV HUD, native pickup prompts, teammate competitive radar colors, smoke-visible teammates, red enemies\n"
 			"  false - Disable and restore original behavior\n"
 			"Current: %s\n"
-			"Note: Use mirv_pov_scoreboard 1 to enable demo scoreboard sync. Offline demo only. Restores POV cvars on disable.\n"
-			"Use mirv_pov_buymenu 1 to enable native buy menu simulation (disabled by default).\n"
+			"Note: Use mirv_pov_mod_scoreboard 1 to enable demo scoreboard sync. Offline demo only. Restores POV cvars on disable.\n"
+			"Use mirv_pov_mod_buymenu 1 to enable native buy menu simulation (disabled by default).\n"
 			, MirvPov_IsEnabled() ? "enabled" : "disabled"
 		);
 }
 
-CON_COMMAND(mirv_pov_death_feedback, "Enable POV death black screen and death banner. Enabled by default.")
+CON_COMMAND(mirv_pov_mod_death_feedback, "Enable POV death black screen and death banner. Enabled by default.")
 {
 	int argc = args->ArgC();
 	if(2 == argc) {
 		const char * arg1 = args->ArgV(1);
 		if(0 == _stricmp(arg1, "true") || 0 == _stricmp(arg1, "1") || 0 == _stricmp(arg1, "on")) {
 			MirvPov_SetDeathFeedbackEnabled(true);
-			advancedfx::Message("mirv_pov_death_feedback enabled.\n");
+			advancedfx::Message("mirv_pov_mod_death_feedback enabled.\n");
 			return;
 		}
 		if(0 == _stricmp(arg1, "false") || 0 == _stricmp(arg1, "0") || 0 == _stricmp(arg1, "off")) {
 			MirvPov_SetDeathFeedbackEnabled(false);
-			advancedfx::Message("mirv_pov_death_feedback disabled.\n");
+			advancedfx::Message("mirv_pov_mod_death_feedback disabled.\n");
 			return;
 		}
 	}
 	advancedfx::Message(
-		"Usage: mirv_pov_death_feedback true|false\n"
+		"Usage: mirv_pov_mod_death_feedback true|false\n"
 		"  true  - Enable POV death black screen and death banner\n"
 		"  false - Disable POV death black screen and death banner\n"
 		"Current: %s\n"
@@ -403,24 +408,24 @@ CON_COMMAND(mirv_pov_death_feedback, "Enable POV death black screen and death ba
 	);
 }
 
-CON_COMMAND(mirv_pov_scoreboard, "Sync demo POV scoreboard key to +showscores. Disabled by default.")
+CON_COMMAND(mirv_pov_mod_scoreboard, "Sync demo POV scoreboard key to +showscores. Disabled by default.")
 {
 	int argc = args->ArgC();
 	if(2 == argc) {
 		const char * arg1 = args->ArgV(1);
 		if(0 == _stricmp(arg1, "true") || 0 == _stricmp(arg1, "1") || 0 == _stricmp(arg1, "on")) {
 			MirvPovScoreboard_SetEnabled(true);
-			advancedfx::Message("mirv_pov_scoreboard enabled.\n");
+			advancedfx::Message("mirv_pov_mod_scoreboard enabled.\n");
 			return;
 		}
 		if(0 == _stricmp(arg1, "false") || 0 == _stricmp(arg1, "0") || 0 == _stricmp(arg1, "off")) {
 			MirvPovScoreboard_SetEnabled(false);
-			advancedfx::Message("mirv_pov_scoreboard disabled.\n");
+			advancedfx::Message("mirv_pov_mod_scoreboard disabled.\n");
 			return;
 		}
 	}
 	advancedfx::Message(
-		"Usage: mirv_pov_scoreboard true|false\n"
+		"Usage: mirv_pov_mod_scoreboard true|false\n"
 		"  true  - Enable scoreboard sync from current POV target's demo ButtonScore\n"
 		"  false - Disable scoreboard sync and close +showscores\n"
 		"Current: %s\n"
@@ -428,7 +433,7 @@ CON_COMMAND(mirv_pov_scoreboard, "Sync demo POV scoreboard key to +showscores. D
 	);
 }
 
-CON_COMMAND(mirv_pov_voice, "Select POV player voice routing: team (default), all, enemy, or off.")
+CON_COMMAND(mirv_pov_mod_voice, "Select POV player voice routing: team (default), all, enemy, or off.")
 {
 	int argc = args->ArgC();
 	if(2 == argc) {
@@ -436,29 +441,29 @@ CON_COMMAND(mirv_pov_voice, "Select POV player voice routing: team (default), al
 		if(0 == _stricmp(arg1, "team") || 0 == _stricmp(arg1, "all") || 0 == _stricmp(arg1, "enemy")) {
 			MirvPovVoice_SetMode(0 == _stricmp(arg1, "all") ? MirvPovVoiceMode::All
 				: 0 == _stricmp(arg1, "enemy") ? MirvPovVoiceMode::Enemy : MirvPovVoiceMode::Team);
-			advancedfx::Message("mirv_pov_voice %s.\n", MirvPovVoice_GetModeName());
+			advancedfx::Message("mirv_pov_mod_voice %s.\n", MirvPovVoice_GetModeName());
 			return;
 		}
 		if(0 == _stricmp(arg1, "true") || 0 == _stricmp(arg1, "1") || 0 == _stricmp(arg1, "on")) {
 			MirvPovVoice_SetEnabled(true);
-			advancedfx::Message("mirv_pov_voice %s.\n", MirvPovVoice_GetModeName());
+			advancedfx::Message("mirv_pov_mod_voice %s.\n", MirvPovVoice_GetModeName());
 			return;
 		}
 		if(0 == _stricmp(arg1, "false") || 0 == _stricmp(arg1, "0") || 0 == _stricmp(arg1, "off")) {
 			MirvPovVoice_SetEnabled(false);
-			advancedfx::Message("mirv_pov_voice disabled.\n");
+			advancedfx::Message("mirv_pov_mod_voice disabled.\n");
 			return;
 		}
 	}
 	advancedfx::Message(
-		"Usage: mirv_pov_voice team|all|enemy|off\n"
+		"Usage: mirv_pov_mod_voice team|all|enemy|off\n"
 		"  team  - Listen to the current POV team (default)\n"
 		"  all   - Listen to all players\n"
 		"  enemy - Listen to the opposing playing team\n"
 		"  off   - Restore the original voice masks and disable synthetic speaking\n"
 		"  true/1/on resumes the selected mode; false/0 is an alias for off.\n"
 		"  The voice HUD follows the selected mode; agent radio lines are unaffected.\n"
-		"  Setting tv_listen_voice_indices to 0 while routing disables mirv_pov_voice and clears both voice masks.\n"
+		"  Setting tv_listen_voice_indices to 0 while routing disables mirv_pov_mod_voice and clears both voice masks.\n"
 		"Current: %s\n"
 			, MirvPovVoice_GetModeName()
 	);

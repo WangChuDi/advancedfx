@@ -32,6 +32,7 @@ static bool EnsureStyleProperties() {
 	return MirvPanorama_InitStyleProperties(GetModuleHandleW(L"panorama.dll"));
 }
 
+namespace {
 struct StylePropertySymbolMap {
 	typedef uint8_t* (__fastcall *Resolve_t)(uint8_t* out, const char* stylePropertyName);
 
@@ -182,6 +183,8 @@ struct CUIPanel {
 		return true;
 	}
 };
+
+} // namespace
 
 namespace CS2 {
 	namespace PanoramaUIPanel {

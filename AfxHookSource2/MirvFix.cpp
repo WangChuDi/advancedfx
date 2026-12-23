@@ -1,4 +1,6 @@
 #include "MirvFix.h"
+#include "MirvPovVoice.h"
+#include <intrin.h>
 #include "MirvTime.h"
 #include "RenderSystemDX11Hooks.h"
 #include "addresses.h"
@@ -20,6 +22,8 @@ namespace {
 	float g_DemoClockRecordStart = 0.0f;
 	std::function<void()> g_DemoClockPendingStart;
 	bool g_DemoClockStarting = false;
+
+	void cleanUpVoiceUi();
 
 	void __fastcall New_AdvanceTime(void * self, double now, double elapsed, double delta, void * output) {
 		if (g_DemoClockPendingStart) {
@@ -50,8 +54,97 @@ namespace {
 				}
 			}
 		}
+		cleanUpVoiceUi();
 		g_OriginalAdvanceTime(self, now, elapsed, delta, output);
 	}
+
+	typedef __int64 (__fastcall * OnVoiceData_t)(void * This, void * pMsg);
+	OnVoiceData_t g_Orig_OnVoiceData = nullptr;
+
+	typedef void (__fastcall * ClearVoiceVolumeMap_t)(void);
+	ClearVoiceVolumeMap_t g_ClearVoiceVolumeMap = nullptr;
+
+	typedef bool (__fastcall * Engine_IsPlayingDemo_t)(void * This);
+	Engine_IsPlayingDemo_t g_Orig_Engine_IsPlayingDemo = nullptr;
+
+	bool g_VoiceUiEnabled = false;
+	int g_LastVoiceUiDemoTick = -1;
+	thread_local bool g_bInOnVoiceData = false;
+	thread_local int g_iOnVoiceDataIsPlayingDemoCalls = 0;
+
+	void cleanUpVoiceUi() {
+		if (!g_VoiceUiEnabled || !g_ClearVoiceVolumeMap) return;
+
+		auto demo = g_pEngineToClient ? g_pEngineToClient->GetDemoFile() : nullptr;
+		if (demo && demo->IsPlayingDemo()) {
+			int tick = demo->GetDemoTick();
+			if (tick < g_LastVoiceUiDemoTick) g_ClearVoiceVolumeMap();
+			g_LastVoiceUiDemoTick = tick;
+		} else if (g_LastVoiceUiDemoTick >= 0) {
+			g_ClearVoiceVolumeMap();
+			g_LastVoiceUiDemoTick = -1;
+		}
+	}
+
+	bool __fastcall New_Engine_IsPlayingDemo(void * pThis) {
+		if (g_bInOnVoiceData && ++g_iOnVoiceDataIsPlayingDemoCalls >= 2) {
+			// Call #1 is the tv_listen_voice_indices filter, keep result.
+			return false;
+		}
+		if (MirvPovVoice_ShowSpeakerAt(_ReturnAddress())) return false;
+		return g_Orig_Engine_IsPlayingDemo(pThis);
+	}
+
+    // Share the native entry with the mod. Read the slot before the game
+    // consumes the message and update the speaker after native processing.
+    __int64 __fastcall New_OnVoiceData(void * pThis, void * pMsg) {
+        const auto slot = MirvPovVoice_ReadSlot(pMsg);
+        const bool previousScope = g_bInOnVoiceData;
+        const int previousCalls = g_iOnVoiceDataIsPlayingDemoCalls;
+        if (g_VoiceUiEnabled) cleanUpVoiceUi();
+        g_bInOnVoiceData = g_VoiceUiEnabled;
+        g_iOnVoiceDataIsPlayingDemoCalls = 0;
+        const auto result = g_Orig_OnVoiceData(pThis, pMsg);
+        g_bInOnVoiceData = previousScope;
+        g_iOnVoiceDataIsPlayingDemoCalls = previousCalls;
+        if (slot < 64) MirvPovVoice_OnSpeaker(slot);
+        return result;
+    }
+}
+
+bool MirvFix_VoiceHooksReady() {
+    return g_Orig_OnVoiceData && g_Orig_Engine_IsPlayingDemo;
+}
+
+void MirvFix_InitVoiceUi() {
+	static bool s_bInitialized = false;
+	if (s_bInitialized) return;
+	s_bInitialized = true;
+
+	AfxAddr onVoiceDataAddr = AFXADDR_GET(cs2_client_CServerVoice_OnVoiceData);
+	AfxAddr clearAddr = AFXADDR_GET(cs2_client_CServerVoice_Clear);
+	if (0 == onVoiceDataAddr || !g_pEngineToClient) return;
+
+	void ** vtable = *(void ***)g_pEngineToClient;
+	g_Orig_OnVoiceData = (OnVoiceData_t)onVoiceDataAddr;
+	g_Orig_Engine_IsPlayingDemo = (Engine_IsPlayingDemo_t)vtable[42]; // ISource2EngineToClient::IsPlayingDemo
+
+	LONG status = DetourTransactionBegin();
+	if (status == NO_ERROR) {
+		status = DetourUpdateThread(GetCurrentThread());
+		if (status == NO_ERROR) status = DetourAttach(&(PVOID&)g_Orig_OnVoiceData, New_OnVoiceData);
+		if (status == NO_ERROR) status = DetourAttach(&(PVOID&)g_Orig_Engine_IsPlayingDemo, New_Engine_IsPlayingDemo);
+		if (status == NO_ERROR) status = DetourTransactionCommit();
+		else DetourTransactionAbort();
+	}
+	if (status != NO_ERROR) {
+		g_Orig_OnVoiceData = nullptr;
+		g_Orig_Engine_IsPlayingDemo = nullptr;
+		ErrorBox("Failed to detour voice UI functions.");
+		return;
+	}
+
+	g_ClearVoiceVolumeMap = (ClearVoiceVolumeMap_t)clearAddr;
 }
 
 void MirvFix_InitEngine2() {
@@ -265,6 +358,22 @@ CON_COMMAND(mirv_fix, "Various fixes")
 			);
 			return;
 		}
+		else if (0 == _stricmp("voiceUi", arg1)) {
+			if (3 <= argc) {
+				g_VoiceUiEnabled = 0 != atoi(args->ArgV(2));
+				if (!g_VoiceUiEnabled && g_ClearVoiceVolumeMap) {
+					g_ClearVoiceVolumeMap();
+					g_LastVoiceUiDemoTick = -1;
+				}
+				return;
+			}
+			advancedfx::Message(
+				"%s voiceUi 0|1 - Enable (1) / disable (0) fix to show talking players in HUD during demo playback (default: 0).\n"
+				"Current value: %d\n"
+				, arg0, g_VoiceUiEnabled ? 1 : 0
+			);
+			return;
+		}
 	}
 	advancedfx::Message(
 		"%s time [...] - Apply various time fixes (panorama and scene system).\n"
@@ -273,6 +382,10 @@ CON_COMMAND(mirv_fix, "Various fixes")
 	advancedfx::Message("%s demoClock [...] - Enable or disable automatic demo clock normalization.\n", arg0);
 	advancedfx::Message(
 		"%s forceClInterpRatio [...] - Whether to force cl_interp_ratio to 1 if it is 0 during demo playback for smooth animations during recording.\n"
+		, arg0
+	);
+	advancedfx::Message(
+		"%s voiceUi [...] - Show talking players in HUD during demo playback.\n"
 		, arg0
 	);
 }

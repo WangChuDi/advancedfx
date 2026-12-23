@@ -3799,7 +3799,7 @@ const char * MirvPovRadio_GetModeDescription(int mode)
 
 #if AFX_MIRV_POV_DIAGNOSTICS
 
-CON_COMMAND(mirv_pov_radio_mode, "Select mirv_pov_mod Radio implementation: 0..6.")
+CON_COMMAND(mirv_pov_mod_radio_mode, "Select mirv_pov_mod Radio implementation: 0..6.")
 {
     int argc = args->ArgC();
     if(2 == argc) {
@@ -3809,13 +3809,13 @@ CON_COMMAND(mirv_pov_radio_mode, "Select mirv_pov_mod Radio implementation: 0..6
         if(nullptr != end && end != value && '\0' == *end && 0 <= mode && mode <= 6) {
             InterlockedExchange(&g_RadioMode, static_cast<LONG>(mode));
             MirvPovRadio_Reset("radio mode changed");
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_mode %ld: %s.\n", mode, GetRadioModeDescription(static_cast<int>(mode)));
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_mode %ld: %s.\n", mode, GetRadioModeDescription(static_cast<int>(mode)));
             return;
         }
     }
 
     MIRV_POV_DIAGNOSTIC_MESSAGE(
-        "Usage: mirv_pov_radio_mode 0|1|2|3|4|5|6\n"
+        "Usage: mirv_pov_mod_radio_mode 0|1|2|3|4|5|6\n"
         "  0 - off: suppress native and event Radio\n"
         "  1 - native RadioText only (highest fidelity)\n"
         "  2 - game-event synthetic, POV team only (default)\n"
@@ -3828,7 +3828,7 @@ CON_COMMAND(mirv_pov_radio_mode, "Select mirv_pov_mod Radio implementation: 0..6
         GetRadioModeDescription(GetRadioMode()));
 }
 
-CON_COMMAND(mirv_pov_radio_projectile_scan, "Toggle emergency grenade projectile entity scanning: 0|1.")
+CON_COMMAND(mirv_pov_mod_radio_projectile_scan, "Toggle emergency grenade projectile entity scanning: 0|1.")
 {
     int argc = args->ArgC();
     if(2 == argc) {
@@ -3836,31 +3836,31 @@ CON_COMMAND(mirv_pov_radio_projectile_scan, "Toggle emergency grenade projectile
         if(0 == strcmp(value, "1") || 0 == _stricmp(value, "on") || 0 == _stricmp(value, "true")) {
             InterlockedExchange(&g_ProjectileScanFallback, 1);
             MirvPovRadio_Reset("projectile scan fallback enabled");
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_projectile_scan 1: emergency entity fallback enabled.\n");
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_projectile_scan 1: emergency entity fallback enabled.\n");
             return;
         }
         if(0 == strcmp(value, "0") || 0 == _stricmp(value, "off") || 0 == _stricmp(value, "false")) {
             InterlockedExchange(&g_ProjectileScanFallback, 0);
             MirvPovRadio_Reset("projectile scan fallback disabled");
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_projectile_scan 0: event path only (default).\n");
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_projectile_scan 0: event path only (default).\n");
             return;
         }
     }
     MIRV_POV_DIAGNOSTIC_MESSAGE(
-        "Usage: mirv_pov_radio_projectile_scan 0|1\n"
+        "Usage: mirv_pov_mod_radio_projectile_scan 0|1\n"
         "Current: %d (%s)\n",
         IsProjectileScanFallbackEnabled() ? 1 : 0,
         IsProjectileScanFallbackEnabled() ? "emergency entity fallback" : "event path only");
 }
 
-CON_COMMAND(mirv_pov_radio_audio, "Toggle delayed synthetic radio audio fallback: 0|1.")
+CON_COMMAND(mirv_pov_mod_radio_audio, "Toggle delayed synthetic radio audio fallback: 0|1.")
 {
     int argc = args->ArgC();
     if(2 == argc) {
         const char * value = args->ArgV(1);
         if(0 == strcmp(value, "1") || 0 == _stricmp(value, "on") || 0 == _stricmp(value, "true")) {
             InterlockedExchange(&g_SyntheticAudioEnabled, 1);
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_audio 1: synthetic audio is enabled only when native SendAudio/RawAudio is absent.\n");
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_audio 1: synthetic audio is enabled only when native SendAudio/RawAudio is absent.\n");
             return;
         }
         if(0 == strcmp(value, "0") || 0 == _stricmp(value, "off") || 0 == _stricmp(value, "false")) {
@@ -3868,12 +3868,12 @@ CON_COMMAND(mirv_pov_radio_audio, "Toggle delayed synthetic radio audio fallback
             AcquireSRWLockExclusive(&g_StateLock);
             g_PendingSyntheticAudios.clear();
             ReleaseSRWLockExclusive(&g_StateLock);
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_audio 0: synthetic audio disabled and pending cues cleared.\n");
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_audio 0: synthetic audio disabled and pending cues cleared.\n");
             return;
         }
     }
     MIRV_POV_DIAGNOSTIC_MESSAGE(
-        "Usage: mirv_pov_radio_audio 0|1\n"
+        "Usage: mirv_pov_mod_radio_audio 0|1\n"
         "Current: %d (%s)\n",
         IsSyntheticAudioEnabled() ? 1 : 0,
         IsSyntheticAudioEnabled()
@@ -3881,24 +3881,24 @@ CON_COMMAND(mirv_pov_radio_audio, "Toggle delayed synthetic radio audio fallback
             : "disabled");
 }
 
-CON_COMMAND(mirv_pov_radio_audio_spatial, "Select synthetic radio audio origin: 0=original global, 1=player-pawn spatialized.")
+CON_COMMAND(mirv_pov_mod_radio_audio_spatial, "Select synthetic radio audio origin: 0=original global, 1=player-pawn spatialized.")
 {
     int argc = args->ArgC();
     if(2 == argc) {
         const char * value = args->ArgV(1);
         if(0 == strcmp(value, "1") || 0 == _stricmp(value, "on") || 0 == _stricmp(value, "true")) {
             InterlockedExchange(&g_SyntheticAudioSpatialized, 1);
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_audio_spatial 1: fallback audio uses the thrower's pawn position.\n");
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_audio_spatial 1: fallback audio uses the thrower's pawn position.\n");
             return;
         }
         if(0 == strcmp(value, "0") || 0 == _stricmp(value, "off") || 0 == _stricmp(value, "false")) {
             InterlockedExchange(&g_SyntheticAudioSpatialized, 0);
-            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_radio_audio_spatial 0: fallback audio matches native global entidx=-1 playback.\n");
+            MIRV_POV_DIAGNOSTIC_MESSAGE("mirv_pov_mod_radio_audio_spatial 0: fallback audio matches native global entidx=-1 playback.\n");
             return;
         }
     }
     MIRV_POV_DIAGNOSTIC_MESSAGE(
-        "Usage: mirv_pov_radio_audio_spatial 0|1\n"
+        "Usage: mirv_pov_mod_radio_audio_spatial 0|1\n"
         "Current: %d (%s)\n",
         IsSyntheticAudioSpatialized() ? 1 : 0,
 	        IsSyntheticAudioSpatialized() ? "player-pawn spatialized" : "native-style global entidx=-1");

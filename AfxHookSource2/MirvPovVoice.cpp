@@ -15,7 +15,7 @@
 extern SOURCESDK::CS2::ISource2EngineToClient * g_pEngineToClient;
 
 #include "../shared/AfxConsole.h"
-#include "../shared/AfxDetours.h"
+#include "MirvFix.h"
 #include "../shared/binutils.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -27,9 +27,6 @@ extern SOURCESDK::CS2::ISource2EngineToClient * g_pEngineToClient;
 #include <stdio.h>
 #include <string.h>
 
-#pragma intrinsic(_ReturnAddress)
-
-static constexpr int kMirvPovIsPlayingDemoVtableIndex = 42;
 static constexpr int kMirvPovVoiceSeekThresholdTicks = 16;
 static constexpr int kMirvPovVoiceSeekClearRenderPasses = 3;
 static constexpr float kMirvPovSyntheticSpeakingSeconds = 0.65f;
@@ -41,17 +38,8 @@ static int g_MirvPovVoiceClearRenderPasses = 0;
 static bool g_MirvPovVoiceHadDemoFile = false;
 static float g_MirvPovSyntheticSpeakingUntil[64] = {};
 static size_t g_MirvPovShowSpeakerRetAddr = 0;
-static size_t g_MirvPovServerVoiceDataAddr = 0;
 static size_t g_MirvPovVoiceStatusGetAddr = 0;
 static size_t g_MirvPovVoiceStatusUpdateSpeakerStatusAddr = 0;
-
-typedef bool (*MirvPov_IsPlayingDemo_t)(void * This);
-static MirvPov_IsPlayingDemo_t g_Org_MirvPov_IsPlayingDemo = nullptr;
-static bool g_bMirvPovIsPlayingDemoHooked = false;
-
-typedef __int64 (__fastcall * MirvPov_ServerVoiceData_t)(__int64 This, __int64 msg);
-static MirvPov_ServerVoiceData_t g_Org_MirvPov_ServerVoiceData = nullptr;
-static bool g_bMirvPovServerVoiceDataHooked = false;
 
 typedef __int64 (__fastcall * MirvPov_VoiceStatus_Get_t)();
 typedef __int64 (__fastcall * MirvPov_VoiceStatus_UpdateSpeakerStatus_t)(__int64 voiceStatus, unsigned int playerSlot, int localSlot, unsigned __int8 talking);
@@ -366,17 +354,15 @@ static void MirvPov_UpdateSyntheticSpeakingExpiry() {
     }
 }
 
-static bool New_MirvPov_IsPlayingDemo(void * This) {
-    void * ret = _ReturnAddress();
-    bool result = g_Org_MirvPov_IsPlayingDemo(This);
-    if(g_MirvPovVoiceEnabled
-        && MIRV_POV_FEATURE_ACTIVE("voice")
+bool MirvPovVoice_ShowSpeakerAt(const void * returnAddress) {
+    return g_MirvPovVoiceEnabled && MIRV_POV_FEATURE_ACTIVE("voice")
         && g_MirvPovShowSpeakerRetAddr
-        && (size_t)ret == g_MirvPovShowSpeakerRetAddr) return false;
-    return result;
+        && reinterpret_cast<size_t>(returnAddress) == g_MirvPovShowSpeakerRetAddr;
 }
 
-static __int64 __fastcall New_MirvPov_ServerVoiceData(__int64 This, __int64 msg) {
+unsigned int MirvPovVoice_ReadSlot(const void * message) {
+    if (!g_MirvPovVoiceEnabled || !MIRV_POV_FEATURE_ACTIVE("voice")) return 0xFFFFFFFF;
+    const auto msg = reinterpret_cast<uintptr_t>(message);
     unsigned int playerSlot = 0xFFFFFFFF;
     if(msg) {
         const unsigned int fields = *(unsigned int *)(msg + 0x40);
@@ -389,7 +375,10 @@ static __int64 __fastcall New_MirvPov_ServerVoiceData(__int64 This, __int64 msg)
             playerSlot = *(unsigned int *)(msg + 0x68);
         }
     }
-    __int64 result = g_Org_MirvPov_ServerVoiceData(This, msg);
+    return playerSlot;
+}
+
+void MirvPovVoice_OnSpeaker(unsigned int playerSlot) {
     if(0 == g_MirvPovVoiceClearRenderPasses
         && playerSlot < 64
         && g_MirvPovVoiceEnabled
@@ -397,7 +386,6 @@ static __int64 __fastcall New_MirvPov_ServerVoiceData(__int64 This, __int64 msg)
         && MirvPov_IsVoicePlayerSlotAllowed(playerSlot)) {
         MirvPov_SetSyntheticSpeaking(playerSlot, true);
     }
-    return result;
 }
 
 static bool MirvPov_ResolveVoiceHud(HMODULE clientDll) {
@@ -407,45 +395,20 @@ static bool MirvPov_ResolveVoiceHud(HMODULE clientDll) {
         size_t matchAddr = getAddress(clientDll, "48 63 ?? 48 8D 0D ?? ?? ?? ?? C6 84 08 ?? ?? ?? ?? 01 48 8B 0D ?? ?? ?? ?? 48 8B 01 FF 90 ?? ?? ?? ?? 84 C0 0F 85");
         if(matchAddr) g_MirvPovShowSpeakerRetAddr = matchAddr + 0x22;
     }
-    if(!g_MirvPovServerVoiceDataAddr) {
-        g_MirvPovServerVoiceDataAddr = getAddress(clientDll, "48 89 4C 24 08 55 53 57 41 54 41 55 41 56 48 8D 6C 24 D1 48 81 EC C8 00 00 00 48 8B DA 45 33 F6 8B 52 40 BF FF FF FF FF 8B C2 C1 E8 08 A8 01 74 06 44 8B 6B 6C");
-    }
     if(!g_MirvPovVoiceStatusGetAddr) {
         g_MirvPovVoiceStatusGetAddr = getAddress(clientDll, "48 8B 05 ?? ?? ?? ?? C3 CC CC CC CC CC CC CC CC 48 8D 05");
     }
     if(!g_MirvPovVoiceStatusUpdateSpeakerStatusAddr) {
         g_MirvPovVoiceStatusUpdateSpeakerStatusAddr = getAddress(clientDll, "48 89 5C 24 08 55 56 57 48 83 EC 30 48 8B 05 ?? ?? ?? ?? 48 8B F1 41 0F B6 E9 49 63 F8 48 63 DA 83 78 58 00");
     }
-    return g_MirvPovShowSpeakerRetAddr && g_MirvPovServerVoiceDataAddr && MirvPov_IsVoiceHudReady();
-}
-
-static bool MirvPov_EnsureVoiceHudHook(HMODULE clientDll) {
-    if(!MirvPov_ResolveVoiceHud(clientDll)) return false;
-
-    if(!g_bMirvPovIsPlayingDemoHooked) {
-        if(!g_pEngineToClient) return false;
-        void ** vtable = *(void ***)g_pEngineToClient;
-        if(!vtable) return false;
-        if(!AfxDetourPtr((PVOID*)&(vtable[kMirvPovIsPlayingDemoVtableIndex]), New_MirvPov_IsPlayingDemo, (PVOID*)&g_Org_MirvPov_IsPlayingDemo)) return false;
-        g_bMirvPovIsPlayingDemoHooked = true;
-    }
-
-    if(!g_bMirvPovServerVoiceDataHooked) {
-        g_Org_MirvPov_ServerVoiceData = (MirvPov_ServerVoiceData_t)g_MirvPovServerVoiceDataAddr;
-        DetourTransactionBegin();
-        DetourUpdateThread(GetCurrentThread());
-        DetourAttach(&(PVOID&)g_Org_MirvPov_ServerVoiceData, New_MirvPov_ServerVoiceData);
-        if(NO_ERROR != DetourTransactionCommit()) return false;
-        g_bMirvPovServerVoiceDataHooked = true;
-    }
-    return true;
+    return g_MirvPovShowSpeakerRetAddr && MirvFix_VoiceHooksReady() && MirvPov_IsVoiceHudReady();
 }
 
 void MirvPov_HookVoiceHud(HMODULE clientDll) {
     if(clientDll && !MirvPov_HookVoiceLocation(clientDll)) {
-        advancedfx::Warning("[mirv_pov_voice] speaker location hooks unavailable\n");
+        advancedfx::Warning("[mirv_pov_mod_voice] speaker location hooks unavailable\n");
     }
-    if(!MirvPov_EnsureVoiceHudHook(clientDll)) {
+    if(!MirvPov_ResolveVoiceHud(clientDll)) {
         MIRV_POV_DIAGNOSTIC_WARNING("[mirv_pov_voice_hud] voice HUD patterns or hooks not available\n");
     }
 }

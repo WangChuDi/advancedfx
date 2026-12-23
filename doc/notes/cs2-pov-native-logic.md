@@ -1,5 +1,13 @@
 # CS2 POV：游戏原生逻辑与修复记录
 
+## 2026-12-23：CS2 1.42.0.2 / Steam Build 27459479，跨录像切换视角
+
+- 本机 steam.inf 为 ClientVersion 2000955、SourceRevision 11349698。client.dll SHA-256 `edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df`，panorama.dll `fc2a62423f1506535747be93eb8bfd7d3606845cd089d3ccb6dc25c3833d40a9`，engine2.dll `59de55b55ab138f7a24e0338fda0747626ac74ed43dd9c06ebc5893ae782bac2`。首选基址均为 `0x180000000`，以下 RVA 均属 client。client 和 Panorama 与 27425232 字节相同。
+- **原生行为**。CCSDemoController::InitForDemo（RVA `0xD37B60`，VA `0x180D37B60`）检查本地 pawn，在 `0xD37BC8/CF` 把 pawn +0x1308 的观察者服务存至控制器 +0x30。Update（虚表 28，RVA `0xD32E50`）检查 +0x40，`0xD32EEA` 调用服务虚表 +0x108，目标句柄在 +0x6C。未挂钩的查询 helper `0xD364F0` 由 `0xE83F76` 调用，服务为空时返回 0，非空时在 `0xD364FC` 跳至虚表 +0xF0。
+- **证据与处理**。普通 CSTV 播放后断开并以官方 userid 1 重载，Steam 转储记录执行地址 0，栈顶返回地址先后为 `0xD32EF0`、`0xE83F7B`。只绕过 Update 仍会从查询 helper 崩溃。转储支持服务指针失效，具体释放时点未确定。`AfxHookSource2/MirvPov.cpp` 在强制 POV 的 InitForDemo 入口及临时观察者虚表恢复后清空该缓存，包括等待 pawn 的阶段。Update 使用本地 pawn 句柄，无 pawn 写无效句柄。`addresses.cpp` 通过 `E8 ?? ?? ?? ?? 48 8B 4B ?? 48 8B 01 FF 90 ?? ?? ?? ?? 8B 53 ??`（唯一命中 `0xD32EDE`）读取两项偏移。
+- **语音与 UI**。`MirvFix.cpp` 统一挂钩 ServerVoiceData（`0xB41320`，入口 `48 89 4C 24 08 55 53 57 41 54 41 55 41 56 48 8D 6C 24` 唯一命中）和引擎 IsPlayingDemo 槽 42。官方 voiceUi 保留第一次查询，第二次起返回 false。增强版按返回点 `0xB415D8` 判断，`MirvPovVoice.cpp` 在原调用前读取槽位，调用后按队伍更新提示。Panorama 布局解析由 `Panorama.cpp` 统一处理，保留增强版 HUD 布局回调。
+- **验证**。Release x64，85 个 MirvPov*.cpp 长字节模式（每文件去重，至少 8 字节）均在 client 或 Panorama 命中，命中不保证唯一性。HLAE 冷启动，5E 录像 g161-20261217204003282853542，增强版→官方 1→2→普通录像重新开启增强版，含跳转、voiceUi 和独立开关，14 步通过。另一次复用进程在 tick 40000 后 spec_next 确认目标由 T 变为 CT，8 步通过。未逐帧核对 HUD、音频或 Shift+F2 交互。
+
 ## 2026-12-17：CS2 1.42.0.2 / Steam Build 27425232
 
 - 本机 `client.dll` SHA-256 `edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df`，`panorama.dll` SHA-256 `fc2a62423f1506535747be93eb8bfd7d3606845cd089d3ccb6dc25c3833d40a9`。两者分析基址为 `0x180000000`，以下为 RVA，VA 为基址加 RVA。

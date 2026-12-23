@@ -8,7 +8,9 @@ This fork improves first-person CS2 demo playback: POV HUD and radar, player voi
 
 ## How to use
 
-**Existing configs:** Rename the fork's main switch from `mirv_pov` to `mirv_pov_mod` in CFG files and binds. Keep commands such as `mirv_pov_voice` and `mirv_pov_debug_feature` as written. Upstream uses `mirv_pov` to select a player, where both 0 and 1 are valid player slots.
+The legacy `mirv_pov_debug_feature` command also works as an alias for `mirv_pov_mod_debug_feature`.
+
+**Existing configs:** Change the fork's main switch to `mirv_pov_mod` and its subcommands to `mirv_pov_mod_*` in CFG files and binds. For example, `mirv_pov_voice team` becomes `mirv_pov_mod_voice team`. Upstream uses `mirv_pov` to select a player before loading a demo. Both 0 and 1 are valid player slots. Use `mirv_pov -1` before loading a demo to follow the current spectator target with the mod.
 
 1. Open this fork's [Releases](https://github.com/WangChuDi/advancedfx/releases) and download **`AfxHookSource2-<12-character-commit>-windows-x64.zip`**. The `*-source.zip` and GitHub-generated Source code archives are source code, not installable binaries.
 2. Install a complete, compatible [official HLAE](https://github.com/advancedfx/advancedfx/releases) first, preferably the upstream version used by the selected prerelease. This fork's ZIP contains a replacement DLL and licenses, not a complete HLAE installation.
@@ -22,8 +24,8 @@ mirv_pov_mod 1
 The main switch is off by default. Use `mirv_pov_mod 0` to disable POV and restore the state/CVars it manages. Buy-menu and scoreboard replay are optional and **off by default**; enable them separately if desired:
 
 ```text
-mirv_pov_buymenu 1
-mirv_pov_scoreboard 1
+mirv_pov_mod_buymenu 1
+mirv_pov_mod_scoreboard 1
 ```
 
 The buy menu follows the observed player's recorded open state, loadout and model; it does not perform real purchases or sales. The scoreboard follows the recorded scoreboard key. Both require `mirv_pov_mod 1`; use `0` to disable each.
@@ -37,21 +39,21 @@ Where a dedicated command exists, use it instead of a duplicate debug-module swi
 | Command | Feature | Default |
 | --- | --- | --- |
 | `mirv_pov_mod 0/1` | Main POV switch | Off |
-| `mirv_pov_buymenu 0/1` | Recorded buy menu, observed-player loadout and model | Off |
-| `mirv_pov_scoreboard 0/1` | Recorded scoreboard-key synchronization | Off |
-| `mirv_pov_death_feedback 0/1` | Death presentation and banner, with native death-camera lifecycle handling | On |
-| `mirv_pov_voice team/all/enemy/off` | Player voice routing and speaking HUD: POV team / everyone / opposing team / restore original routing | `team` |
+| `mirv_pov_mod_buymenu 0/1` | Recorded buy menu, observed-player loadout and model | Off |
+| `mirv_pov_mod_scoreboard 0/1` | Recorded scoreboard-key synchronization | Off |
+| `mirv_pov_mod_death_feedback 0/1` | Death presentation and banner, with native death-camera lifecycle handling | On |
+| `mirv_pov_mod_voice team/all/enemy/off` | Player voice routing and speaking HUD: POV team / everyone / opposing team / restore original routing | `team` |
 | `mirv_voicebanFix 0/1` | Compatibility workaround for automatic communication-abuse muting; not a way to lift server penalties | Off |
 
-Choose one value: do not type the slash-separated alternatives literally. For example, `mirv_pov_voice all` selects all players. Player voice routing does not control agent radio lines. Setting `tv_listen_voice_indices 0` while routing disables POV voice routing and clears its masks.
+Choose one value: do not type the slash-separated alternatives literally. For example, `mirv_pov_mod_voice all` selects all players. Player voice routing does not control agent radio lines. Setting `tv_listen_voice_indices 0` while routing disables POV voice routing and clears its masks.
 
 ### Additional effect controls
 
-Effects without a dedicated command use `mirv_pov_debug_feature <feature> 0|1`. These controls are available in ordinary Release builds, despite the word “debug” in the command name.
+Effects without a dedicated command use `mirv_pov_mod_debug_feature <feature> 0|1`. These controls are available in ordinary Release builds, despite the word “debug” in the command name.
 
 ```text
-mirv_pov_debug_feature deafen 0
-mirv_pov_debug_feature deafen 1
+mirv_pov_mod_debug_feature deafen 0
+mirv_pov_mod_debug_feature deafen 1
 ```
 
 All features below default to **on** except `hud_target_highlight`, which defaults to **off**, subject to the main switch and any parent controls. “Immediate” applies the setting immediately (UI changes may appear on the next update); “Re-enable” requires `mirv_pov_mod 0` followed by `mirv_pov_mod 1` when POV is already active. You can also configure features before enabling POV. Existing ringing audio can decay naturally after disabling deafening.
@@ -81,17 +83,17 @@ All features below default to **on** except `hud_target_highlight`, which defaul
 | `buymenu_input_passthrough` | Keeps the replayed buy menu visible while passing mouse/keyboard input to spectator/demo controls; requires buy-menu replay | Immediate |
 | `buymenu_gloves` | Uses the observed player's recorded gloves in the buy-menu character preview; requires buy-menu replay | Immediate |
 
-Buy-menu input passthrough defaults to on, including while playback is paused. The replayed menu cannot be hovered or clicked in this mode. Use `mirv_pov_debug_feature buymenu_input_passthrough 0` to restore its input handling and `1` to re-enable passthrough. Changing this control applies immediately; closing replay, changing targets, seeking, leaving the demo or disabling POV restores the menu's saved hit-test/focus flags. Other UI panels retain their focus and input handling.
+Buy-menu input passthrough defaults to on, including while playback is paused. The replayed menu cannot be hovered or clicked in this mode. Use `mirv_pov_mod_debug_feature buymenu_input_passthrough 0` to restore its input handling and `1` to re-enable passthrough. Changing this control applies immediately; closing replay, changing targets, seeking, leaving the demo or disabling POV restores the menu's saved hit-test/focus flags. Other UI panels retain their focus and input handling.
 
-Buy-menu gloves default to on. `mirv_pov_debug_feature buymenu_gloves 0` restores native preview cosmetics; `1` reapplies the observed player's full glove item, including available skin attributes. This works while paused once the preview entity is ready. Missing/default recorded gloves use the agent's default gloves. Closing replay, changing targets, seeking, leaving the demo or disabling POV restores native preview cosmetics and clears the glove cache. The preference survives POV off/on; other buy-menu effects are independent. Actual rendering still needs in-game validation.
+Buy-menu gloves default to on. `mirv_pov_mod_debug_feature buymenu_gloves 0` restores native preview cosmetics; `1` reapplies the observed player's full glove item, including available skin attributes. This works while paused once the preview entity is ready. Missing/default recorded gloves use the agent's default gloves. Closing replay, changing targets, seeking, leaving the demo or disabling POV restores native preview cosmetics and clears the glove cache. The preference survives POV off/on; other buy-menu effects are independent. Actual rendering still needs in-game validation.
 
 Disabling `buyzone` clears the shopping-cart icon without changing other HUD effects. Re-enabling recalculates it from the current POV player; disabling POV or changing maps clears its class and cached state before native HUD updates resume.
 
-`hud_target_highlight` defaults to off. Use `mirv_pov_debug_feature hud_target_highlight 1` to enable the POV target marker, or `0` to disable it; enemy health bars stay hidden. Changes apply on the next native HUD refresh, including cached rows after a target change or seek. Disabling POV resumes native observer markers. The preference survives POV off/on and keeps no panel or entity pointers.
+`hud_target_highlight` defaults to off. Use `mirv_pov_mod_debug_feature hud_target_highlight 1` to enable the POV target marker, or `0` to disable it; enemy health bars stay hidden. Changes apply on the next native HUD refresh, including cached rows after a target change or seek. Disabling POV resumes native observer markers. The preference survives POV off/on and keeps no panel or entity pointers.
 
 `round_damage` uses the game's native damage records and presentation. When GOTV has no native records, it reads the demo's damage/death events in the background and publishes the reconstructed values to the same native panels. The fallback counts damage events as hits and removes lethal overkill; special damage types may differ from live hit-count rules. Seeking and switching POV use the current round and playback tick. Disabling the effect immediately hides its panels without affecting other HUD effects; re-enabling restores the current report. Leaving the demo or changing maps clears owned UI state and cancels the old index.
 
-The death-screen and banner switches control separate effects, not duplicates of the broader `mirv_pov_death_feedback` command. Radio is presented as one user-facing module; internal radio paths are not needed for normal use.
+The death-screen and banner switches control separate effects, not duplicates of the broader `mirv_pov_mod_death_feedback` command. Radio is presented as one user-facing module; internal radio paths are not needed for normal use.
 
 ### Advanced setup and troubleshooting
 
@@ -103,12 +105,12 @@ These shared controls normally stay enabled:
 | `cvars` | Applies POV CVar settings and restores saved values when the main switch is disabled | Re-enable |
 | `framestage` | Shared per-frame updates for voice, buy menu, scoreboard, feedback and death lifecycle | Re-enable |
 
-Run `mirv_pov_debug_feature` without arguments to inspect active/configured state. Parent switches have dependencies: disabling `feedback` affects deafening/damage indicators; disabling `radio` or its sound inputs affects radio; disabling `framestage` stops several modules. Leave internal module gates at their defaults when using the dedicated controls above.
+Run `mirv_pov_mod_debug_feature` without arguments to inspect active/configured state. Parent switches have dependencies: disabling `feedback` affects deafening/damage indicators; disabling `radio` or its sound inputs affects radio; disabling `framestage` stops several modules. Leave internal module gates at their defaults when using the dedicated controls above.
 
 ## Compatibility and diagnostics
 
 - CS2 updates can change signatures, schema and module hashes. Unsupported builds may refuse to enable a feature; use a compatible build rather than bypassing checks.
-- `mirv_pov_mod 1` prints Git/build information. For buy-menu issues, run `mirv_pov_buymenu_status` while the menu is open. `mirv_pov_teamid_debug 1` enables identifier diagnostics; set it back to `0` afterward.
+- `mirv_pov_mod 1` prints Git/build information. For buy-menu issues, run `mirv_pov_mod_buymenu_status` while the menu is open. `mirv_pov_mod_teamid_debug 1` enables identifier diagnostics; set it back to `0` afterward.
 - A grey purchase item may reflect carry limits, per-round limits or game rules, not just money. Grenades are not forcibly enabled based on balance alone.
 - The buy-menu spacing fix includes a fixed offset; exact native live layout is not guaranteed for every resolution/UI scale. This is an implementation inventory, not a claim that every demo and switch combination has been tested.
 

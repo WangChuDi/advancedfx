@@ -17,3 +17,6 @@ void MirvPov_UpdateVoiceHud();
 void MirvPov_ClearSyntheticSpeaking();
 void MirvPovVoice_OnRenderPass();
 void MirvPovVoice_AfterRenderPass();
+bool MirvPovVoice_ShowSpeakerAt(const void * returnAddress);
+unsigned int MirvPovVoice_ReadSlot(const void * message);
+void MirvPovVoice_OnSpeaker(unsigned int playerSlot);

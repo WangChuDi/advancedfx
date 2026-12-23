@@ -679,7 +679,7 @@ intptr_t __fastcall Open(void * panel) {
         CaptureBuySnapshot(panel, "open-after-style");
         g_SettleFrames = 2;
         ++g_OpenCount;
-        advancedfx::Message("[mirv_pov_buymenu] opened for %s\n", g_Controller->GetPlayerName());
+        advancedfx::Message("[mirv_pov_mod_buymenu] opened for %s\n", g_Controller->GetPlayerName());
     }
     return result;
 }
@@ -698,7 +698,7 @@ intptr_t __fastcall Close(void * panel) {
         ++g_CloseCount;
         g_Panel = nullptr;
         g_MenuHandle = 0xFFFFFFFF00000000ULL;
-        advancedfx::Message("[mirv_pov_buymenu] closed\n");
+        advancedfx::Message("[mirv_pov_mod_buymenu] closed\n");
     }
     return result;
 }
@@ -779,12 +779,12 @@ bool ValidateOpenEventCreator(uintptr_t base) {
 void MirvPovBuyMenu_Initialize(HMODULE module) {
     if(g_Hooked) return;
     if(!module || !MatchesBuild(module, kClientHash) || g_clientDllOffsets.C_CSPlayerPawn.m_bIsBuyMenuOpen != 0x15EA) {
-        advancedfx::Warning("[mirv_pov_buymenu] unsupported client build/schema; simulation unavailable.\n");
+        advancedfx::Warning("[mirv_pov_mod_buymenu] unsupported client build/schema; simulation unavailable.\n");
         return;
     }
     const auto base = reinterpret_cast<uintptr_t>(module);
     if(!ValidateOpenEventCreator(base)) {
-        advancedfx::Warning("[mirv_pov_buymenu] EventOpenBuyMenu creator validation failed; simulation unavailable.\n");
+        advancedfx::Warning("[mirv_pov_mod_buymenu] EventOpenBuyMenu creator validation failed; simulation unavailable.\n");
         return;
     }
     g_Base = base;
@@ -847,10 +847,10 @@ void MirvPovBuyMenu_Initialize(HMODULE module) {
         DetourAttach(&(PVOID &)g_InputFocus, InputFocus);
     }
     g_Hooked = NO_ERROR == DetourTransactionCommit();
-    if(g_Hooked) advancedfx::Message("[mirv_pov_buymenu] native simulation hooks installed.\n");
-    else advancedfx::Warning("[mirv_pov_buymenu] detour transaction failed.\n");
-    if(!g_InputSupported) advancedfx::Warning("[mirv_pov_buymenu] unsupported panorama build; input passthrough unavailable.\n");
-    if(!g_GlovesSupported) advancedfx::Warning("[mirv_pov_buymenu] unsupported glove schema; observed preview gloves unavailable.\n");
+    if(g_Hooked) advancedfx::Message("[mirv_pov_mod_buymenu] native simulation hooks installed.\n");
+    else advancedfx::Warning("[mirv_pov_mod_buymenu] detour transaction failed.\n");
+    if(!g_InputSupported) advancedfx::Warning("[mirv_pov_mod_buymenu] unsupported panorama build; input passthrough unavailable.\n");
+    if(!g_GlovesSupported) advancedfx::Warning("[mirv_pov_mod_buymenu] unsupported glove schema; observed preview gloves unavailable.\n");
 }
 
 void MirvPovBuyMenu_Reset() {
@@ -956,12 +956,12 @@ void MirvPovBuyMenu_Update() {
 
 void MirvPovBuyMenu_PrintStatus() {
     g_Panel = ResolveMenu();
-    advancedfx::Message("[mirv_pov_buymenu] enabled=%d\n", g_Enabled);
-    advancedfx::Message("[mirv_pov_buymenu] gloves_supported=%d gloves_enabled=%d glove_copies=%u glove_clears=%u\n",
+    advancedfx::Message("[mirv_pov_mod_buymenu] enabled=%d\n", g_Enabled);
+    advancedfx::Message("[mirv_pov_mod_buymenu] gloves_supported=%d gloves_enabled=%d glove_copies=%u glove_clears=%u\n",
         g_GlovesSupported, MIRV_POV_FEATURE_ACTIVE("buymenu_gloves"), g_GloveCopies, g_GloveClears);
-    advancedfx::Message("[mirv_pov_buymenu] input_supported=%d input_passthrough=%d input_state_saved=%d\n",
+    advancedfx::Message("[mirv_pov_mod_buymenu] input_supported=%d input_passthrough=%d input_state_saved=%d\n",
         g_InputSupported, InputPassthrough(), g_InputState.root != 0xFFFFFFFF00000000ULL);
-    advancedfx::Message("[mirv_pov_buymenu] hooks=%d active=%d wanted=%d pending=%d visible=%d opens=%u closes=%u loadout_hits=%u loadout_misses=%u\n",
+    advancedfx::Message("[mirv_pov_mod_buymenu] hooks=%d active=%d wanted=%d pending=%d visible=%d opens=%u closes=%u loadout_hits=%u loadout_misses=%u\n",
         g_Hooked, g_Active, g_Wanted, g_Pending, g_Panel && Visible(g_Panel),
         g_OpenCount, g_CloseCount, g_LoadoutHits, g_LoadoutMisses);
     if(g_Panel) CaptureBuySnapshot(g_Panel, "status");
@@ -970,7 +970,7 @@ void MirvPovBuyMenu_PrintStatus() {
     auto currentPawn = GetCurrentPovPlayerPawn();
     auto currentController = GetCurrentPovPlayerController();
     advancedfx::Message(
-        "[mirv_pov_buymenu] current_target pawn=%p controller=%p name=%s health=%d team=%d open=%d pawn_handle=%u controller_handle=%u\n",
+        "[mirv_pov_mod_buymenu] current_target pawn=%p controller=%p name=%s health=%d team=%d open=%d pawn_handle=%u controller_handle=%u\n",
         currentPawn,
         currentController,
         currentController ? currentController->GetPlayerName() : "<none>",
@@ -981,7 +981,7 @@ void MirvPovBuyMenu_PrintStatus() {
         currentController ? static_cast<uint32_t>(currentController->GetHandle().ToInt()) : 0xFFFFFFFF);
     if(g_GlovesSupported && currentPawn) {
         auto gloves = reinterpret_cast<unsigned char *>(currentPawn) + g_clientDllOffsets.C_CSPlayerPawn.m_EconGloves;
-        advancedfx::Message("[mirv_pov_buymenu] glove_source_definition=%u initialized=%d revision=%u preview_handle=%u\n",
+        advancedfx::Message("[mirv_pov_mod_buymenu] glove_source_definition=%u initialized=%d revision=%u preview_handle=%u\n",
             Field<uint16_t>(gloves, 442), Field<uint8_t>(gloves, 488) != 0,
             Field<uint8_t>(currentPawn, g_clientDllOffsets.C_CSPlayerPawn.m_nEconGlovesChanged), g_GloveState.preview);
     }
@@ -993,7 +993,7 @@ void MirvPovBuyMenu_PrintStatus() {
         auto pawn = handle.IsValid() ? GetEntityFromIndex(handle.GetEntryIndex()) : nullptr;
         if(!pawn || pawn->GetHandle() != handle || !pawn->IsPlayerPawn()) continue;
         auto inventory = Field<void *>(controller, 0x820);
-        advancedfx::Message("[mirv_pov_buymenu] player=%d name=%s open=%d team=%d loadout_count=%d\n",
+        advancedfx::Message("[mirv_pov_mod_buymenu] player=%d name=%s open=%d team=%d loadout_count=%d\n",
             i, controller->GetPlayerName(), Field<uint8_t>(pawn, g_clientDllOffsets.C_CSPlayerPawn.m_bIsBuyMenuOpen) != 0, pawn->GetTeam(),
             inventory ? Field<int>(inventory, 0x88) : -1);
     }
@@ -1004,11 +1004,11 @@ void MirvPovBuyMenu_PrintStatus() {
         if(preview) {
             auto records = Field<unsigned char *>(preview, 2296);
             const int count = Field<int>(preview, 2288);
-            advancedfx::Message("[mirv_pov_buymenu] preview=%p visible=%d item=%llu slots=%d\n",
+            advancedfx::Message("[mirv_pov_mod_buymenu] preview=%p visible=%d item=%llu slots=%d\n",
                 preview, Visible(preview), Field<uint64_t>(g_Panel, 528), count);
-            if(records && count > 0) advancedfx::Message("[mirv_pov_buymenu] preview_model=%s entity=%u dirty=%d\n",
+            if(records && count > 0) advancedfx::Message("[mirv_pov_mod_buymenu] preview_model=%s entity=%u dirty=%d\n",
                 Field<const char *>(records, 24) ? Field<const char *>(records, 24) : "", Field<uint32_t>(records, 0), Field<uint8_t>(preview, 2240));
-        } else advancedfx::Message("[mirv_pov_buymenu] preview=null\n");
+        } else advancedfx::Message("[mirv_pov_mod_buymenu] preview=null\n");
         for(int group = 0; group < 5; ++group) {
             const int count = Field<int>(g_Panel, 128 + 56 * group);
             auto records = Field<unsigned char *>(g_Panel, 136 + 56 * group);
@@ -1017,14 +1017,14 @@ void MirvPovBuyMenu_PrintStatus() {
                 auto record = records + 88 * i;
                 auto item = Field<void *>(record, 72);
                 if(!item) {
-                    advancedfx::Message("[mirv_pov_buymenu] slot=%d empty\n", Field<int>(record, 64));
+                    advancedfx::Message("[mirv_pov_mod_buymenu] slot=%d empty\n", Field<int>(record, 64));
                     continue;
                 }
                 const int result = reinterpret_cast<int (__fastcall *)(void *, void *, int, int *)>(
                     g_Base + 0x8C1040)(Field<void *>(g_Pawn, 0x12F8), item, 1, nullptr);
                 auto owned = reinterpret_cast<void * (__fastcall *)(void *, void *)>(g_Base + 0x8FF450)(
                     Field<void *>(g_Pawn, 0x12F0), item);
-                advancedfx::Message("[mirv_pov_buymenu] slot=%d definition=%u price=%d acquire=%d owned_weapon=%d\n",
+                advancedfx::Message("[mirv_pov_mod_buymenu] slot=%d definition=%u price=%d acquire=%d owned_weapon=%d\n",
                     Field<int>(record, 64), Field<uint16_t>(item, 442), Field<int>(record, 80), result, owned != nullptr);
             }
         }
