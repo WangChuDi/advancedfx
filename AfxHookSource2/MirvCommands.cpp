@@ -31,7 +31,7 @@
 
 static void PrintMirvPovEnabledBuild()
 {
-    advancedfx::Message("mirv_pov enabled. Git: %s | Built: %s\n",
+    advancedfx::Message("mirv_pov_mod enabled. Git: %s | Built: %s\n",
         AFX_BUILD_GIT, AFX_BUILD_UTC);
 }
 
@@ -236,7 +236,7 @@ static void MirvPov_LoadVoiceScript()
     AfxHookSourceRs_Engine_Load(path.string().c_str());
 }
 
-CON_COMMAND(mirv_pov_teamid_debug, "Enable rate-limited mirv_pov TeamID diagnostics.")
+CON_COMMAND(mirv_pov_teamid_debug, "Enable rate-limited mirv_pov_mod TeamID diagnostics.")
 {
     const int argc = args->ArgC();
     if(1 == argc) {
@@ -266,7 +266,7 @@ CON_COMMAND(mirv_pov_mvp_music_status, "Print MVP music context and event diagno
     MirvPovMvpMusic_PrintStatus();
 }
 
-CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov feature. Features marked immediate apply now; others apply on the next enable cycle.")
+CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov_mod feature. Features marked immediate apply now; others apply on the next enable cycle.")
 {
     const int argc = args->ArgC();
     if(1 == argc) {
@@ -300,7 +300,7 @@ CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov feature. Features mark
                 feature,
                 enable ? 1 : 0,
                 MirvPovDebug_IsFeatureImmediate(feature) ? " (immediate)"
-                    : MirvPov_IsEnabled() ? " (pending: run mirv_pov 0, then mirv_pov 1)" : "");
+                    : MirvPov_IsEnabled() ? " (pending: run mirv_pov_mod 0, then mirv_pov_mod 1)" : "");
             return;
         }
     }
@@ -308,17 +308,17 @@ CON_COMMAND(mirv_pov_debug_feature, "Configure a mirv_pov feature. Features mark
     advancedfx::Message(
         "Usage: mirv_pov_debug_feature <feature|all> <0|1>\n"
         "Features marked immediate apply now; mvp_music affects subsequent MVP events.\n"
-        "Existing audio finishes naturally. Other changes apply after mirv_pov 0, then mirv_pov 1.\n");
+        "Existing audio finishes naturally. Other changes apply after mirv_pov_mod 0, then mirv_pov_mod 1.\n");
     MirvPovDebug_PrintFeatureStates();
 }
 
-CON_COMMAND(mirv_pov_buymenu, "Sync the observed player's native buy menu during demo playback. Disabled by default; requires mirv_pov.")
+CON_COMMAND(mirv_pov_buymenu, "Sync the observed player's native buy menu during demo playback. Disabled by default; requires mirv_pov_mod.")
 {
     if(args->ArgC() == 2) {
         const char * value = args->ArgV(1);
         if(!_stricmp(value, "1") || !_stricmp(value, "true") || !_stricmp(value, "on")) {
             MirvPovBuyMenu_SetEnabled(true);
-            advancedfx::Message("mirv_pov_buymenu enabled. Requires mirv_pov 1 during demo playback.\n");
+            advancedfx::Message("mirv_pov_buymenu enabled. Requires mirv_pov_mod 1 during demo playback.\n");
             return;
         }
         if(!_stricmp(value, "0") || !_stricmp(value, "false") || !_stricmp(value, "off")) {
@@ -327,7 +327,7 @@ CON_COMMAND(mirv_pov_buymenu, "Sync the observed player's native buy menu during
             return;
         }
     }
-    advancedfx::Message("Usage: mirv_pov_buymenu <0|1>\nCurrent: %s\nDefault: disabled. Requires mirv_pov 1 during demo playback.\n",
+    advancedfx::Message("Usage: mirv_pov_buymenu <0|1>\nCurrent: %s\nDefault: disabled. Requires mirv_pov_mod 1 during demo playback.\n",
         MirvPovBuyMenu_IsEnabled() ? "enabled" : "disabled");
 }
 
@@ -336,7 +336,7 @@ CON_COMMAND(mirv_pov_buymenu_status, "Inspect native POV buy menu simulation and
     MirvPovBuyMenu_PrintStatus();
 }
 
-CON_COMMAND(mirv_pov, "POV HUD with radar, feedback, and native pickup prompts. Offline demo playback only.")
+CON_COMMAND(mirv_pov_mod, "POV HUD with radar, feedback, and native pickup prompts. Offline demo playback only.")
 {
 	int argc = args->ArgC();
 	if(2 == argc) {
@@ -363,12 +363,12 @@ CON_COMMAND(mirv_pov, "POV HUD with radar, feedback, and native pickup prompts. 
 		if(0 == _stricmp(arg1, "false") || 0 == _stricmp(arg1, "0") || 0 == _stricmp(arg1, "off")) {
 			MirvPov_Disable();
 			MirvPov_RestoreCvarSettings();
-			advancedfx::Message("mirv_pov disabled.\n");
+			advancedfx::Message("mirv_pov_mod disabled.\n");
 			return;
 		}
 	}
 	advancedfx::Message(
-		"Usage: mirv_pov true|false\n"
+		"Usage: mirv_pov_mod 0|1 (also accepts false|true or off|on)\n"
 			"  true  - Enable POV HUD, native pickup prompts, teammate competitive radar colors, smoke-visible teammates, red enemies\n"
 			"  false - Disable and restore original behavior\n"
 			"Current: %s\n"

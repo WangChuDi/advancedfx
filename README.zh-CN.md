@@ -8,23 +8,25 @@
 
 ## 使用方法
 
+**旧配置迁移**：请把 CFG 和按键绑定中的总开关 `mirv_pov` 改为 `mirv_pov_mod`。`mirv_pov_voice`、`mirv_pov_debug_feature` 等独立命令沿用原名。上游的 `mirv_pov` 用于指定玩家，0 和 1 都是有效的玩家槽位。
+
 1. 从本 fork 的 [Releases](https://github.com/WangChuDi/advancedfx/releases) 选择需要的 prerelease，下载 **`AfxHookSource2-<12位提交哈希>-windows-x64.zip`**。`*-source.zip` 和 GitHub 自动生成的 Source code 包是源码，不是可直接安装的 DLL。
 2. 先安装完整的 [官方 HLAE](https://github.com/advancedfx/advancedfx/releases)，优先使用该 prerelease 所同步的上游版本。此 fork 的 ZIP 只提供替换 DLL 和许可证，不能代替完整 HLAE。
 3. **退出 CS2**，备份 `<HLAE>/x64/AfxHookSource2.dll`，把二进制 ZIP 解压到 **HLAE 的 `x64` 目录**并覆盖 DLL。最终路径应为 `<HLAE>/x64/AfxHookSource2.dll`，不要多套一层压缩包文件夹，也不要放进 CS2 游戏目录。保留随包许可证及 HLAE 其他文件，尤其是 `resources/AfxHookSource2/snippets/mirv_script_voice.js`。
 4. 通过 HLAE 启动 CS2，播放本地 demo，切到需要的玩家第一人称视角，在游戏控制台输入：
 
 ```text
-mirv_pov 1
+mirv_pov_mod 1
 ```
 
-总开关默认关闭；`mirv_pov 0` 关闭 POV 并恢复其管理的状态/CVar。需要同步录像中的购买菜单或计分板时，额外开启以下**默认关闭**的功能：
+总开关默认关闭；`mirv_pov_mod 0` 关闭 POV 并恢复其管理的状态/CVar。需要同步录像中的购买菜单或计分板时，额外开启以下**默认关闭**的功能：
 
 ```text
 mirv_pov_buymenu 1
 mirv_pov_scoreboard 1
 ```
 
-购买菜单跟随被观察玩家录像中的开菜单状态，并显示其装备配置与模型；不能替录像玩家实际购买/出售物品。计分板跟随录像中的计分板按键状态。将上述命令末尾改为 `0` 可分别关闭；它们都需要 `mirv_pov 1`。
+购买菜单跟随被观察玩家录像中的开菜单状态，并显示其装备配置与模型；不能替录像玩家实际购买/出售物品。计分板跟随录像中的计分板按键状态。将上述命令末尾改为 `0` 可分别关闭；它们都需要 `mirv_pov_mod 1`。
 
 ## POV 功能与控制
 
@@ -34,7 +36,7 @@ mirv_pov_scoreboard 1
 
 | 命令 | 功能 | 默认 |
 | --- | --- | --- |
-| `mirv_pov 0/1` | POV 总开关 | 关闭 |
+| `mirv_pov_mod 0/1` | POV 总开关 | 关闭 |
 | `mirv_pov_buymenu 0/1` | 同步录像中的购买菜单、被观察玩家装备与模型 | 关闭 |
 | `mirv_pov_scoreboard 0/1` | 同步录像玩家计分板按键 | 关闭 |
 | `mirv_pov_death_feedback 0/1` | 死亡画面与死亡面板总控制，配合原生死亡摄像机生命周期处理 | 开启 |
@@ -52,7 +54,7 @@ mirv_pov_debug_feature deafen 0
 mirv_pov_debug_feature deafen 1
 ```
 
-下列 feature 除 `hud_target_highlight` 默认**关闭**外，其余默认均为**开启**，但仍受总开关和上层功能控制。“立即”表示配置即时应用（UI 通常下一次更新可见）；“重新开启”表示 POV 已开启时先保存配置，需执行 `mirv_pov 0`、再执行 `mirv_pov 1`。也可先配置后开启总开关。关闭致聋不会强制截断已经播放的耳鸣尾音。
+下列 feature 除 `hud_target_highlight` 默认**关闭**外，其余默认均为**开启**，但仍受总开关和上层功能控制。“立即”表示配置即时应用（UI 通常下一次更新可见）；“重新开启”表示 POV 已开启时先保存配置，需执行 `mirv_pov_mod 0`、再执行 `mirv_pov_mod 1`。也可先配置后开启总开关。关闭致聋不会强制截断已经播放的耳鸣尾音。
 
 | Feature | 功能 / 作用范围 | 生效时机 |
 | --- | --- | --- |
@@ -63,6 +65,7 @@ mirv_pov_debug_feature deafen 1
 | `teamhealth` | 隐藏顶部 HUD 的敌方血条，清理残留观战目标标记 | 重新开启 |
 | `hud_target_highlight` | 仅高亮顶部 HUD 中当前 POV 玩家；依赖 `teamhealth` | 下一次 HUD 刷新 |
 | `voice_location` | 玩家开麦语音条显示存活队友的本地化地图地点；依赖 POV 语音 | 下一次语音 HUD 刷新 |
+| `mvp_music` | 按当前观察玩家的视角处理原生 MVP 音乐播放 | 立即 |
 | `radar` | 队友竞技颜色、敌方红色、烟雾内队友可见性，以及 CT POV 的红色 C4 雷达表现 | 重新开启 |
 | `soundcircle` | POV 雷达声音圆圈、脚步等声音来源处理；还承接部分无线电声音路径 | 重新开启 |
 | `radio` | 队伍无线电、投掷物语音/文字，以及相关音频回退 | 重新开启 |
@@ -105,13 +108,13 @@ mirv_pov_debug_feature deafen 1
 ## 兼容性与诊断
 
 - CS2 更新可能改变签名、schema 或模块哈希；不支持的构建可能拒绝启用功能。请使用匹配版本，不要移除兼容性校验。
-- `mirv_pov 1` 会打印 Git/构建信息。购买菜单异常时，在菜单仍打开的状态执行 `mirv_pov_buymenu_status`；标识异常可临时使用 `mirv_pov_teamid_debug 1`，用完设回 `0`。
+- `mirv_pov_mod 1` 会打印 Git/构建信息。购买菜单异常时，在菜单仍打开的状态执行 `mirv_pov_buymenu_status`；标识异常可临时使用 `mirv_pov_teamid_debug 1`，用完设回 `0`。
 - 购买项置灰可能由携带数量、每回合购买上限或游戏规则导致，不只取决于余额；本 fork 不会仅凭余额强制放行投掷物。
 - 购买菜单间距修正包含固定偏移，不承诺所有分辨率/UI 缩放与原生 live 布局完全一致。功能列表描述实现范围，不代表所有 demo、所有开关组合都已实机验证。
 
 ## 许可证
 
-`mirv_pov` 及其集成修改为 **AGPL-3.0-only**；包含它的组合 DLL 按该许可证分发，原 AdvancedFX 和第三方独立源码保留各自许可证。见[许可范围总览](LICENSE)、[AGPL 全文](LICENSE-AGPL-3.0.txt)、[NOTICE.md](NOTICE.md) 与 [POV 许可证说明](AfxHookSource2/MIRV_POV_LICENSE.md)。每次发布均提供同提交的 `*-source.zip` 对应源码。
+`mirv_pov_mod` 及其集成修改为 **AGPL-3.0-only**；包含它的组合 DLL 按该许可证分发，原 AdvancedFX 和第三方独立源码保留各自许可证。见[许可范围总览](LICENSE)、[AGPL 全文](LICENSE-AGPL-3.0.txt)、[NOTICE.md](NOTICE.md) 与 [POV 许可证说明](AfxHookSource2/MIRV_POV_LICENSE.md)。每次发布均提供同提交的 `*-source.zip` 对应源码。
 
 ## 原版 HLAE 文档
 

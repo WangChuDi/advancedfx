@@ -8,23 +8,25 @@ This fork improves first-person CS2 demo playback: POV HUD and radar, player voi
 
 ## How to use
 
+**Existing configs:** Rename the fork's main switch from `mirv_pov` to `mirv_pov_mod` in CFG files and binds. Keep commands such as `mirv_pov_voice` and `mirv_pov_debug_feature` as written. Upstream uses `mirv_pov` to select a player, where both 0 and 1 are valid player slots.
+
 1. Open this fork's [Releases](https://github.com/WangChuDi/advancedfx/releases) and download **`AfxHookSource2-<12-character-commit>-windows-x64.zip`**. The `*-source.zip` and GitHub-generated Source code archives are source code, not installable binaries.
 2. Install a complete, compatible [official HLAE](https://github.com/advancedfx/advancedfx/releases) first, preferably the upstream version used by the selected prerelease. This fork's ZIP contains a replacement DLL and licenses, not a complete HLAE installation.
 3. **Close CS2**, back up `<HLAE>/x64/AfxHookSource2.dll`, then extract the binary ZIP into **HLAE's `x64` directory** and replace that DLL. The final path must be `<HLAE>/x64/AfxHookSource2.dll`, without an extra archive folder. Do not extract into the CS2 game directory. Keep the bundled licenses and the rest of HLAE, including `resources/AfxHookSource2/snippets/mirv_script_voice.js`.
 4. Launch CS2 through HLAE, play a local demo, switch to the desired player's first-person view, and enter:
 
 ```text
-mirv_pov 1
+mirv_pov_mod 1
 ```
 
-The main switch is off by default. Use `mirv_pov 0` to disable POV and restore the state/CVars it manages. Buy-menu and scoreboard replay are optional and **off by default**; enable them separately if desired:
+The main switch is off by default. Use `mirv_pov_mod 0` to disable POV and restore the state/CVars it manages. Buy-menu and scoreboard replay are optional and **off by default**; enable them separately if desired:
 
 ```text
 mirv_pov_buymenu 1
 mirv_pov_scoreboard 1
 ```
 
-The buy menu follows the observed player's recorded open state, loadout and model; it does not perform real purchases or sales. The scoreboard follows the recorded scoreboard key. Both require `mirv_pov 1`; use `0` to disable each.
+The buy menu follows the observed player's recorded open state, loadout and model; it does not perform real purchases or sales. The scoreboard follows the recorded scoreboard key. Both require `mirv_pov_mod 1`; use `0` to disable each.
 
 ## POV features and controls
 
@@ -34,7 +36,7 @@ Where a dedicated command exists, use it instead of a duplicate debug-module swi
 
 | Command | Feature | Default |
 | --- | --- | --- |
-| `mirv_pov 0/1` | Main POV switch | Off |
+| `mirv_pov_mod 0/1` | Main POV switch | Off |
 | `mirv_pov_buymenu 0/1` | Recorded buy menu, observed-player loadout and model | Off |
 | `mirv_pov_scoreboard 0/1` | Recorded scoreboard-key synchronization | Off |
 | `mirv_pov_death_feedback 0/1` | Death presentation and banner, with native death-camera lifecycle handling | On |
@@ -52,7 +54,7 @@ mirv_pov_debug_feature deafen 0
 mirv_pov_debug_feature deafen 1
 ```
 
-All features below default to **on** except `hud_target_highlight`, which defaults to **off**, subject to the main switch and any parent controls. “Immediate” applies the setting immediately (UI changes may appear on the next update); “Re-enable” requires `mirv_pov 0` followed by `mirv_pov 1` when POV is already active. You can also configure features before enabling POV. Existing ringing audio can decay naturally after disabling deafening.
+All features below default to **on** except `hud_target_highlight`, which defaults to **off**, subject to the main switch and any parent controls. “Immediate” applies the setting immediately (UI changes may appear on the next update); “Re-enable” requires `mirv_pov_mod 0` followed by `mirv_pov_mod 1` when POV is already active. You can also configure features before enabling POV. Existing ringing audio can decay naturally after disabling deafening.
 
 | Feature | Effect / scope | Applies |
 | --- | --- | --- |
@@ -63,6 +65,7 @@ All features below default to **on** except `hud_target_highlight`, which defaul
 | `teamhealth` | Hides enemy health bars in the top HUD and clears stale observer markers | Re-enable |
 | `hud_target_highlight` | Highlights only the current POV player in the top HUD; requires `teamhealth` | Next HUD refresh |
 | `voice_location` | Localized map locations beside living teammates' names in the speaking HUD; requires POV voice | Next voice HUD refresh |
+| `mvp_music` | Use the observed player's perspective for native MVP music playback | Immediate |
 | `radar` | Competitive teammate colors, red enemies, smoke-visible teammates and red C4 from the CT POV | Re-enable |
 | `soundcircle` | POV radar sound circles and footstep/source handling; also feeds some radio audio paths | Re-enable |
 | `radio` | Team radio, grenade-throw voice/text and related audio fallbacks | Re-enable |
@@ -105,13 +108,13 @@ Run `mirv_pov_debug_feature` without arguments to inspect active/configured stat
 ## Compatibility and diagnostics
 
 - CS2 updates can change signatures, schema and module hashes. Unsupported builds may refuse to enable a feature; use a compatible build rather than bypassing checks.
-- `mirv_pov 1` prints Git/build information. For buy-menu issues, run `mirv_pov_buymenu_status` while the menu is open. `mirv_pov_teamid_debug 1` enables identifier diagnostics; set it back to `0` afterward.
+- `mirv_pov_mod 1` prints Git/build information. For buy-menu issues, run `mirv_pov_buymenu_status` while the menu is open. `mirv_pov_teamid_debug 1` enables identifier diagnostics; set it back to `0` afterward.
 - A grey purchase item may reflect carry limits, per-round limits or game rules, not just money. Grenades are not forcibly enabled based on balance alone.
 - The buy-menu spacing fix includes a fixed offset; exact native live layout is not guaranteed for every resolution/UI scale. This is an implementation inventory, not a claim that every demo and switch combination has been tested.
 
 ## License
 
-`mirv_pov` and its integration modifications are **AGPL-3.0-only**; a combined DLL containing them is distributed under that license. Separate AdvancedFX and third-party sources retain their original licenses. See the [license overview](LICENSE), [AGPL text](LICENSE-AGPL-3.0.txt), [NOTICE.md](NOTICE.md) and the [POV license scope](AfxHookSource2/MIRV_POV_LICENSE.md). Each release includes a matching `*-source.zip` with corresponding source.
+`mirv_pov_mod` and its integration modifications are **AGPL-3.0-only**; a combined DLL containing them is distributed under that license. Separate AdvancedFX and third-party sources retain their original licenses. See the [license overview](LICENSE), [AGPL text](LICENSE-AGPL-3.0.txt), [NOTICE.md](NOTICE.md) and the [POV license scope](AfxHookSource2/MIRV_POV_LICENSE.md). Each release includes a matching `*-source.zip` with corresponding source.
 
 ## Original HLAE documentation
 
@@ -207,12 +210,12 @@ Further changelog entries can be found in the changelog XML files included in th
 ## License
 
 This repository remains under the AdvancedFX MIT license by default. The
-`mirv_pov` feature and its integration modifications are licensed under GNU
+`mirv_pov_mod` feature and its integration modifications are licensed under GNU
 Affero General Public License version 3 only (`AGPL-3.0-only`). See
 [AfxHookSource2/MIRV_POV_LICENSE.md](AfxHookSource2/MIRV_POV_LICENSE.md) and
 [NOTICE.md](NOTICE.md) for the exact scope.
 
-A distributed `AfxHookSource2.dll` containing `mirv_pov` is a combined binary
+A distributed `AfxHookSource2.dll` containing `mirv_pov_mod` is a combined binary
 and is conveyed under `AGPL-3.0-only`. Separate AdvancedFX and third-party
 source material retains its original license.
 

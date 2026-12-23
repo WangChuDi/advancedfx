@@ -158,10 +158,10 @@ jobs:
               '2. Install a complete, compatible [official HLAE](https://github.com/advancedfx/advancedfx/releases) first (prefer the upstream version used by this build). This prerelease is a DLL replacement, not a complete HLAE distribution.' \
               '3. Close CS2. Back up `<HLAE>/x64/AfxHookSource2.dll`, then extract this binary ZIP into `<HLAE>/x64/` and replace that DLL. The final path must be `<HLAE>/x64/AfxHookSource2.dll`, not a nested archive folder. Keep the bundled license files; do not extract into the CS2 game directory. Preserve the rest of the HLAE installation, including `resources/AfxHookSource2/snippets/mirv_script_voice.js`.' \
               '4. Launch CS2 through HLAE, play a local demo, switch to the player you want to observe in first person, and enter these console commands:'
-            printf '%s\n' '```text' 'mirv_pov 1' 'mirv_pov_buymenu 1' 'mirv_pov_scoreboard 1' '```'
+            printf '%s\n' '```text' 'mirv_pov_mod 1' 'mirv_pov_buymenu 1' 'mirv_pov_scoreboard 1' '```'
             printf '\n%s\n\n' \
-              '`mirv_pov 1` is the main switch (`mirv_pov 0` disables it). Buy-menu and scoreboard replay are optional and disabled by default; the last two commands enable them. They follow recorded demo state, not a real purchase.' \
-              'Independent effects: run `mirv_pov_debug_feature` to list states, then `mirv_pov_debug_feature <feature> 0` to disable one (`1` to restore). Non-immediate changes require `mirv_pov 0` followed by `mirv_pov 1`. For player voice routing, use `mirv_pov_voice team|all|enemy|off` (choose one mode; default: `team`).' \
+              '`mirv_pov_mod 1` is the main switch (`mirv_pov_mod 0` disables it). Buy-menu and scoreboard replay are optional and disabled by default; the last two commands enable them. They follow recorded demo state, not a real purchase.' \
+              'Independent effects: run `mirv_pov_debug_feature` to list states, then `mirv_pov_debug_feature <feature> 0` to disable one (`1` to restore). Non-immediate changes require `mirv_pov_mod 0` followed by `mirv_pov_mod 1`. For player voice routing, use `mirv_pov_voice team|all|enemy|off` (choose one mode; default: `team`).' \
               '**Safety / compatibility:** use only for offline demo playback and video creation, never join VAC-protected servers with HLAE. CS2 updates can break hooks; an unsupported-build warning is not a reason to bypass compatibility checks. Fast-changing images may affect photosensitive users.'
             printf 'See the [POV feature and switch guide](https://github.com/%s/blob/%s/README.md) for defaults, dependencies and troubleshooting.\n\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA"
             printf '## Commit\n\n'
@@ -170,7 +170,7 @@ jobs:
             printf '%s\n' "$commit_message" | sed 's/^/> /'
             printf '\n\n## Corresponding source\n\n'
             printf 'Download `%s` from this release for the complete corresponding source. ' "$source_archive"
-            printf 'This AfxHookSource2 binary includes the AGPL-3.0-only mirv_pov feature; '
+            printf 'This AfxHookSource2 binary includes the AGPL-3.0-only mirv_pov_mod feature; '
             printf 'separate AdvancedFX and third-party source retains its original license.\n'
           } > "$notes_file"
 
@@ -202,7 +202,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-          RELEASE_LICENSE_NOTICE: This AfxHookSource2 binary includes the AGPL-3.0-only mirv_pov feature. Download the matching source archive beside the binary archive for the complete corresponding source; separate AdvancedFX and third-party source retains its original license.
+          RELEASE_LICENSE_NOTICE: This AfxHookSource2 binary includes the AGPL-3.0-only mirv_pov_mod feature. Download the matching source archive beside the binary archive for the complete corresponding source; separate AdvancedFX and third-party source retains its original license.
         run: |
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" release/*.zip --repo "$GITHUB_REPOSITORY" --clobber

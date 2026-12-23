@@ -6,7 +6,7 @@ void MirvPovBuyMenu_Initialize(HMODULE clientDll);
 void MirvPovBuyMenu_Update();
 // Closes the simulated menu and releases runtime state; preserves the setting.
 void MirvPovBuyMenu_Reset();
-// Disabled by default. Also requires mirv_pov and offline demo playback.
+// Disabled by default. Also requires mirv_pov_mod and offline demo playback.
 void MirvPovBuyMenu_SetEnabled(bool enabled);
 bool MirvPovBuyMenu_IsEnabled();
 // Applies the independent input control even when the demo tick is paused.

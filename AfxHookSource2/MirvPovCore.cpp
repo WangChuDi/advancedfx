@@ -199,7 +199,7 @@ void MirvPovDebug_ApplyFeatureConfiguration()
 void MirvPovDebug_PrintFeatureStates()
 {
     advancedfx::Message(
-        "mirv_pov debug features (%s):\n",
+        "mirv_pov_mod debug features (%s):\n",
         MirvPov_IsEnabled() ? "active / configured for next enable" : "inactive / configured");
     for(const auto & feature : g_MirvPovDebugFeatures) {
         advancedfx::Message(
@@ -475,7 +475,7 @@ void MirvPov_Disable()
     MirvPovDeathCam_Reset();
     MirvPovPickupPrompt_RemovePatches();
     MirvPovKillReward_ApplyHudChatDemoBypass(false);
-    MirvPovKillReward_Reset("mirv_pov disabled");
-    MirvPovRadio_Reset("mirv_pov disabled");
+    MirvPovKillReward_Reset("mirv_pov_mod disabled");
+    MirvPovRadio_Reset("mirv_pov_mod disabled");
     g_MirvPovHadDemoFile = false;
 }

@@ -92,7 +92,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 )
 
 option(AFX_MIRV_POV_DIAGNOSTICS
-    "Include mirv_pov diagnostic logs and debug commands"
+    "Include mirv_pov_mod diagnostic logs and debug commands"
     OFF)
 if(AFX_MIRV_POV_DIAGNOSTICS)
     target_compile_definitions(${PROJECT_NAME} PRIVATE AFX_MIRV_POV_DIAGNOSTICS=1)

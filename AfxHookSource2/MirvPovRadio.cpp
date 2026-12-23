@@ -3799,7 +3799,7 @@ const char * MirvPovRadio_GetModeDescription(int mode)
 
 #if AFX_MIRV_POV_DIAGNOSTICS
 
-CON_COMMAND(mirv_pov_radio_mode, "Select mirv_pov Radio implementation: 0..6.")
+CON_COMMAND(mirv_pov_radio_mode, "Select mirv_pov_mod Radio implementation: 0..6.")
 {
     int argc = args->ArgC();
     if(2 == argc) {
