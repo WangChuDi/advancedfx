@@ -1401,25 +1401,25 @@ Static evidence is in `diagnostics/pov-update-20261120/audit.py`, `audit.json`, 
 
 Release x64 `AfxHookSource2BuildInfo` configuration and `AfxHookSource2` compilation passed in the isolated checkout (`build/x64-release-20261120`); the resulting DLL SHA-256 is `08d9db0dd6bad15d5c2e8919a83c1ad15c65a5be418d6440f2dc493913d6e0ab`. `git diff --check` passed with the repository's CRLF-aware whitespace setting. No CS2/HLAE launch, DLL installation, demo playback, audio, or pixel validation was performed; static compatibility does not prove native playback or visual correctness.
 
-## Grenade radio filtering (9d808505d42a)
+## Grenade radio filtering, native replacement and spatialization (9d808505d42a+)
 
-Native sound playback precedes the POV radio notification. The new check runs
-before playback in New_DoStartSoundEvent and before forwarding SendAudio and
-RawAudio messages. It also runs before queuing synthetic speech. The original
-sound name lookup uses vtable slot 2. No new offsets or hooks are required.
+### Game native behavior and demo packet evidence
 
-Use `mirv_pov_mod_debug_feature mute_enemy_grenade_radio 0` to disable the
-filter and `1` to restore it. The switch is immediate and defaults to on.
-Disabling POV bypasses the filter. The filter stores no per-round state.
-When a player is unavailable, only exact stock grenade voice cues supply a
-team. Custom agents and unresolved global events may still be audible.
+- Inspected Valve official matchmaking replay `match730_003861253078166536593_0669700437_401.dem` (`de_dust2`, build 14202) and compared against earlier official replays (`match730_00385545...`, `3.dem`) and third-party platform replays (`g161-*`, `92138412...`):
+  - Official MM CSTV demos record both T and CT grenade callouts as `GE_SosStartSoundEvent (208)` packets with `source_entity_index` set to the thrower's player pawn and `packed_params` empty (`0` bytes, unlike footsteps/bounces which pack a 30-byte `public.position` payload), and `0` `SendAudio`/`RawAudio` packets. In the first 30,000 ticks of `match730_00386125...`, `weapon_fire` logged 61 grenade throws while `GE_SosStartSoundEvent` carried 53 throw callouts (8 throws had no native callout, and native callout latency ranged from 7 to 15 ticks / ~110–234 ms).
+  - Third-party platform demos (`g161-*`, `92138412...`) carried `0` agent voice `GE_SosStartSoundEvent` packets and rely completely on synthetic playback.
+- Inspected CS2's shipped agent sound events (`game_sounds_sas.vsndevts`, `phoenix`, `balkan`, `professional_epic`, `swat_fem`) and `soundstacks/soundstacks_csgo_mega.vsndstck_c`:
+  - All stock throw cues use `type = "csgo_mega"`, `position_offset = [0, 0, 60]`, `distance_volume_mapping_curve = [0 -> 1.0, 300 -> 1.0]` (constant volume), `distance_effect_mix = 0.0`, `occlusion_frequency_scale = 0.0`, and `distance_unfiltered_stereo_mapping_curve = [0..25 -> 1.0, >= 30 -> 0.0]`.
+  - Consequently, binding playback to the thrower's pawn (`sourceEntityIndex = pawnIndex`) plays self throws centered (`distance <= 25`) and teammate throws with 3D directional panning (`distance >= 30`), whereas `sourceEntityIndex = -1` (previous synthetic default `g_SyntheticAudioSpatialized = 0`) plays flat global stereo.
 
-If a positional call is doubled by a global voice, try
-`mirv_pov_mod_radio_audio 0` on builds exposing this diagnostic command.
-This clears pending synthetic calls and disables synthetic speech for all
-radio events. Use `mirv_pov_mod_radio_audio 1` to restore the fallback.
+### POV implementation and independent controls
 
-Validation: x64 Release build and offline checks of 456 voice cues plus nine
-exclusions. For playback testing, replay a friendly and enemy throw on each
-side with filtering off, on, and after re-enabling POV. Compare grenade
-effects, radio text and voice separately. Full playback matrix unverified.
+- Native sound name lookup in `MirvPovSoundCircle.cpp::New_DoStartSoundEvent` uses `ISoundEvent` vtable slot 2 once per event and feeds `MirvPovRadio_ShouldSuppressNativeThrow`, `MirvPovRadio_HandleSoundEvent` (gated on `radio`, decoupled from `soundcircle`), and `.Step` radar circles. No new offsets or hooks are required.
+- `MirvPovRadio_ShouldSuppressNativeThrow` runs before playback in `New_DoStartSoundEvent`, `SendAudio`, and `RawAudio` hooks, matching only confirmed grenade throw callouts (`EnemyGrenadeVoice::MatchCue` across 28 families / 456 cues plus `radio`/`voice`/`fireinthehole` grenade tokens), leaving grenade SFX, manual radio, and bomb callouts intact. When a source entity is resolved, `RememberObservedAgentVoice` records the thrower's real voice family before suppression.
+- `g_SyntheticAudioSpatialized` now defaults to `1` (emitting via `MirvPovSoundCircle_EmitSoundAtEntity` with safe fallback to `MirvPovSoundCircle_EmitSoundGlobal` if the thrower's pawn is unavailable). Delayed fallback wait window increased to `300 ms / 18 ticks` for when native friendly playback is retained.
+- Two independent immediate Release debug controls are registered via `mirv_pov_mod_debug_feature`:
+  - `mute_enemy_grenade_radio` (default `1`, immediate): mutes enemy native/synthetic grenade callouts only.
+  - `replace_native_grenade_radio` (default `1`, immediate): when `radio` and synthetic audio are active in modes `2/3/4`, suppresses friendly native grenade throw callouts and emits pawn-spatialized synthetic calls immediately (`0 ms` wait). Setting it to `0` immediately clears `g_PendingSyntheticAudios` and restores native friendly playback with delayed native-deduped fallback (`AreMatchingRadioAudioSlots` matching molotov `104`/incendiary `105` and generic `117`).
+- Disabling POV (`mirv_pov_mod 0`) bypasses both controls; toggling either control clears pending synthetic audio without affecting unrelated features.
+
+Validation: x64 Release build (`AfxHookSource2.dll`), offline 456-cue catalog test, and `git diff --check`. Live in-game listening across official MM and 5E/old demos, both toggles (`0/1`), `soundcircle 0/1`, and POV off/on remains to be verified.

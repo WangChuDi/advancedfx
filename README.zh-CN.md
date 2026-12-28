@@ -74,6 +74,8 @@ mirv_pov_mod_debug_feature deafen 1
 | `radar` | 队友竞技颜色、敌方红色、烟雾内队友可见性，以及 CT POV 的红色 C4 雷达表现 | 重新开启 |
 | `soundcircle` | POV 雷达声音圆圈、脚步等声音来源处理；还承接部分无线电声音路径 | 重新开启 |
 | `radio` | 队伍无线电、投掷物语音/文字，以及相关音频回退 | 重新开启 |
+| `mute_enemy_grenade_radio` | 静音敌方投掷物无线电语音，同时保留己方语音与双方道具音效（默认开启） | 立即 |
+| `replace_native_grenade_radio` | 屏蔽原生己方投掷语音并改为 0 延迟按投掷者 pawn 方位立即补播；关闭后恢复原生播放与延迟去重补音（默认开启） | 立即 |
 | `feedback` | 闪光、HE、受击方向与死亡攻击者等反馈的总模块 | 重新开启 |
 | `deafen` | 闪光/HE 致聋与耳鸣反馈回退；依赖 `feedback` | 立即 |
 | `damage_direction` | 受击方向指示；依赖 `feedback` | 立即 |

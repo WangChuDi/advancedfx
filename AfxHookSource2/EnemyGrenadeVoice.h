@@ -21,19 +21,38 @@ inline int FamilyTeam(const char * family)
     return 0;
 }
 
-inline int CueTeam(const char * cue)
+struct CueMatch {
+    int team = 0;
+    int slot = -1;
+};
+
+inline CueMatch MatchCue(const char * cue)
 {
+    CueMatch result = {};
+    if(!cue) return result;
     const char * dot = strchr(cue, '.');
-    if(!dot) return 0;
+    if(!dot) return result;
+    static constexpr int kColumnSlots[5] = {101, 102, 103, 104, 106};
     for(const auto & voice : MirvPovAgentVoice::kThrows) {
         size_t length = strlen(voice.family);
         if(length != static_cast<size_t>(dot - cue) || _strnicmp(voice.family, cue, length)) continue;
-        for(const auto & type : voice.stems)
-            for(auto stem : type)
-                if(stem && !_stricmp(dot + 1, stem)) return FamilyTeam(voice.family);
-        return 0;
+        for(int column = 0; column < 5; ++column) {
+            for(auto stem : voice.stems[column]) {
+                if(stem && !_stricmp(dot + 1, stem)) {
+                    result.team = FamilyTeam(voice.family);
+                    result.slot = kColumnSlots[column];
+                    return result;
+                }
+            }
+        }
+        return result;
     }
-    return 0;
+    return result;
+}
+
+inline int CueTeam(const char * cue)
+{
+    return MatchCue(cue).team;
 }
 
 inline bool OpposingTeam(int team, int povTeam)

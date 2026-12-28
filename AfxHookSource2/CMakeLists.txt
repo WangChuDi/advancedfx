@@ -275,6 +275,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     MirvPovKillReward.cpp
     MirvPovKillReward.h
 
+    EnemyGrenadeVoice.h
     MirvPovRadio.cpp
     MirvPovRadio.h
 

@@ -291,41 +291,56 @@ void __fastcall New_DoStartSoundEvent(void * soundOpGameSystem, void * netMessag
     } __except(EXCEPTION_EXECUTE_HANDLER) {
     }
 
-    if(eventHash && MIRV_POV_FEATURE_ACTIVE("mute_enemy_grenade_radio")) {
+    void * soundEventInterface = nullptr;
+    ResolveSoundEventId_t resolveEventId = nullptr;
+    char soundName[256] = {};
+    bool hasSoundName = false;
+    const bool checkSuppress = MIRV_POV_FEATURE_ACTIVE("mute_enemy_grenade_radio")
+        || MIRV_POV_FEATURE_ACTIVE("replace_native_grenade_radio");
+    const bool checkRadio = MIRV_POV_FEATURE_ACTIVE("radio");
+    const bool checkSoundCircle = MIRV_POV_FEATURE_ACTIVE("soundcircle");
+    if(0 != eventHash && (checkSuppress || checkRadio || checkSoundCircle)) {
         __try {
-            auto * events = GetSoundEventInterface();
-            if(events) {
-                auto getName = reinterpret_cast<GetSoundEventName_t>((*reinterpret_cast<void ***>(events))[2]);
-                if(getName && MirvPovRadio_MuteEnemyThrow(sourcePawn, getName(events, eventHash))) return;
+            soundEventInterface = GetSoundEventInterface();
+            if(nullptr != soundEventInterface) {
+                void ** vtable = *reinterpret_cast<void ***>(soundEventInterface);
+                auto getName = reinterpret_cast<GetSoundEventName_t>(vtable[2]);
+                resolveEventId = reinterpret_cast<ResolveSoundEventId_t>(vtable[0]);
+                const char * resolved = nullptr != getName ? getName(soundEventInterface, eventHash) : nullptr;
+                if(nullptr != resolved && '\0' != resolved[0]) {
+                    strncpy_s(soundName, sizeof(soundName), resolved, _TRUNCATE);
+                    hasSoundName = true;
+                }
             }
         } __except(EXCEPTION_EXECUTE_HANDLER) {
             // Preserve the original sound if the event cannot be resolved.
+            soundEventInterface = nullptr;
+            resolveEventId = nullptr;
+            hasSoundName = false;
         }
     }
+
+    if(hasSoundName && checkSuppress && MirvPovRadio_ShouldSuppressNativeThrow(sourcePawn, soundName)) {
+        return;
+    }
+
     g_OrgDoStartSoundEvent(soundOpGameSystem, netMessage);
 
-    if(!MIRV_POV_FEATURE_ACTIVE("soundcircle") || 0 == eventHash) return;
+    if(!hasSoundName) return;
+
+    // Radio/throw/bomb sound events can be emitted with an entity index
+    // that is not a player pawn (or -1 in demos).  Let the radio layer
+    // observe native audio independently of the radar soundcircle toggle;
+    // radar sound synthesis below still requires soundcircle and a pawn.
+    if(checkRadio) {
+        MirvPovRadio_HandleSoundEvent(sourcePawn, soundName);
+    }
+
+    if(!checkSoundCircle || nullptr == soundEventInterface || nullptr == resolveEventId) return;
+    if(!isPov || nullptr == sourcePawn || g_NativeProducerSeen.load() || nullptr == strstr(soundName, ".Step")) return;
 
     __try {
-        void * soundEventInterface = GetSoundEventInterface();
-        if(nullptr == soundEventInterface) return;
-        void ** vtable = *reinterpret_cast<void ***>(soundEventInterface);
-        auto getName = reinterpret_cast<GetSoundEventName_t>(vtable[2]);
-        auto resolveEventId = reinterpret_cast<ResolveSoundEventId_t>(vtable[0]);
-        if(nullptr == getName || nullptr == resolveEventId) return;
-
-        const char * name = getName(soundEventInterface, eventHash);
-        if(nullptr == name) return;
-
-        // Radio/throw/bomb sound events can be emitted with an entity index
-        // that is not a player pawn (or -1 in demos).  Let the radio layer
-        // consume the name and use its POV/controller fallback; radar sound
-        // synthesis below still requires a resolved pawn.
-        MirvPovRadio_HandleSoundEvent(sourcePawn, name);
-
-        if(!isPov || nullptr == sourcePawn || g_NativeProducerSeen.load() || nullptr == strstr(name, ".Step")) return;
-
-        uint32_t eventId = resolveEventId(soundEventInterface, name, true);
+        uint32_t eventId = resolveEventId(soundEventInterface, soundName, true);
         if(0 == eventId) return;
         int radius = GetNativeSoundRadius(soundEventInterface, eventId);
         if(radius < 1) return;

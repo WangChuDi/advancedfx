@@ -75,6 +75,7 @@ All features below default to **on** except `hud_target_highlight`, which defaul
 | `soundcircle` | POV radar sound circles and footstep/source handling; also feeds some radio audio paths | Re-enable |
 | `radio` | Team radio, grenade-throw voice/text and related audio fallbacks | Re-enable |
 | `mute_enemy_grenade_radio` | Mute enemy grenade calls while retaining friendly calls and grenade effects. Enabled by default. | Immediate |
+| `replace_native_grenade_radio` | Suppress native friendly grenade voice callouts and immediately emit pawn-spatialized synthetic calls instead (0 ms wait; falls back to delayed native-deduped synthesis when off). Enabled by default. | Immediate |
 | `feedback` | Parent module for flash, HE, damage-direction and death-attacker feedback | Re-enable |
 | `deafen` | Flash/HE deafening and ringing fallback; requires `feedback` | Immediate |
 | `damage_direction` | Damage-direction indicators; requires `feedback` | Immediate |

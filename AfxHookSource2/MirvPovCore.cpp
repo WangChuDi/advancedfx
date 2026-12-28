@@ -77,6 +77,7 @@ MirvPovDebugFeatureState g_MirvPovDebugFeatures[] = {
     {"killreward", true, true},
     {"radio", true, true},
     {"mute_enemy_grenade_radio", true, true, true},
+    {"replace_native_grenade_radio", true, true, true},
     {"radio_text_dispatch", true, true},
     {"radio_text_handler", true, true},
     {"radio_sendaudio_dispatch", true, true},
@@ -186,6 +187,7 @@ bool MirvPovDebug_SetFeatureEnabled(const char * name, bool enabled)
         MirvPovHud_UpdateRoundDamage();
         MirvPovBuyMenu_ReapplyInput();
         MirvPovBuyMenu_ReapplyGloves();
+        MirvPovRadio_ClearPendingSyntheticAudio();
         return true;
     }
     MirvPovDebugFeatureState * feature = FindMirvPovDebugFeature(name);
@@ -200,6 +202,10 @@ bool MirvPovDebug_SetFeatureEnabled(const char * name, bool enabled)
         if(0 == _stricmp(feature->name, "round_damage")) MirvPovHud_UpdateRoundDamage();
         if(0 == _stricmp(feature->name, "buymenu_input_passthrough")) MirvPovBuyMenu_ReapplyInput();
         if(0 == _stricmp(feature->name, "buymenu_gloves")) MirvPovBuyMenu_ReapplyGloves();
+        if(0 == _stricmp(feature->name, "mute_enemy_grenade_radio")
+            || 0 == _stricmp(feature->name, "replace_native_grenade_radio")) {
+            MirvPovRadio_ClearPendingSyntheticAudio();
+        }
     }
     return true;
 }
