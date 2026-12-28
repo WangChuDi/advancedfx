@@ -1400,3 +1400,26 @@ Three build-sensitive signatures were repaired in addition to the BuyMenu adapte
 Static evidence is in `diagnostics/pov-update-20261120/audit.py`, `audit.json`, `port.json`, and `verify_mvp.py`. The inventory found 139 literal signatures and 88 POV signatures; all 88 have a current-module match. Four scoped nonunique patterns remain protected by their existing runtime disambiguation, and schema extraction found no changes. Panorama RTTI/vtable slots and the existing Panorama hash gate remain unchanged. The upstream sync also incorporates commit `2220bdacecaec50fc7a01c971a475047ae65bee8` and its handle/viewmodel fixes, including unsigned entity-handle ABI propagation; fork-specific POV sources and hooks were preserved during the merge.
 
 Release x64 `AfxHookSource2BuildInfo` configuration and `AfxHookSource2` compilation passed in the isolated checkout (`build/x64-release-20261120`); the resulting DLL SHA-256 is `08d9db0dd6bad15d5c2e8919a83c1ad15c65a5be418d6440f2dc493913d6e0ab`. `git diff --check` passed with the repository's CRLF-aware whitespace setting. No CS2/HLAE launch, DLL installation, demo playback, audio, or pixel validation was performed; static compatibility does not prove native playback or visual correctness.
+
+## Grenade radio filtering (9d808505d42a)
+
+Native sound playback precedes the POV radio notification. The new check runs
+before playback in New_DoStartSoundEvent and before forwarding SendAudio and
+RawAudio messages. It also runs before queuing synthetic speech. The original
+sound name lookup uses vtable slot 2. No new offsets or hooks are required.
+
+Use `mirv_pov_mod_debug_feature mute_enemy_grenade_radio 0` to disable the
+filter and `1` to restore it. The switch is immediate and defaults to on.
+Disabling POV bypasses the filter. The filter stores no per-round state.
+When a player is unavailable, only exact stock grenade voice cues supply a
+team. Custom agents and unresolved global events may still be audible.
+
+If a positional call is doubled by a global voice, try
+`mirv_pov_mod_radio_audio 0` on builds exposing this diagnostic command.
+This clears pending synthetic calls and disables synthetic speech for all
+radio events. Use `mirv_pov_mod_radio_audio 1` to restore the fallback.
+
+Validation: x64 Release build and offline checks of 456 voice cues plus nine
+exclusions. For playback testing, replay a friendly and enemy throw on each
+side with filtering off, on, and after re-enabling POV. Compare grenade
+effects, radio text and voice separately. Full playback matrix unverified.

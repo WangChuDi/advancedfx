@@ -74,6 +74,7 @@ All features below default to **on** except `hud_target_highlight`, which defaul
 | `radar` | Competitive teammate colors, red enemies, smoke-visible teammates and red C4 from the CT POV | Re-enable |
 | `soundcircle` | POV radar sound circles and footstep/source handling; also feeds some radio audio paths | Re-enable |
 | `radio` | Team radio, grenade-throw voice/text and related audio fallbacks | Re-enable |
+| `mute_enemy_grenade_radio` | Mute enemy grenade calls while retaining friendly calls and grenade effects. Enabled by default. | Immediate |
 | `feedback` | Parent module for flash, HE, damage-direction and death-attacker feedback | Re-enable |
 | `deafen` | Flash/HE deafening and ringing fallback; requires `feedback` | Immediate |
 | `damage_direction` | Damage-direction indicators; requires `feedback` | Immediate |

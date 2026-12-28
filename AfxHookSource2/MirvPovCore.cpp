@@ -76,6 +76,7 @@ MirvPovDebugFeatureState g_MirvPovDebugFeatures[] = {
     {"pickupprompt", true, true},
     {"killreward", true, true},
     {"radio", true, true},
+    {"mute_enemy_grenade_radio", true, true, true},
     {"radio_text_dispatch", true, true},
     {"radio_text_handler", true, true},
     {"radio_sendaudio_dispatch", true, true},

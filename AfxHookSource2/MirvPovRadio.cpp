@@ -2,6 +2,7 @@
 
 #include "MirvPovRadio.h"
 #include "MirvPovAgentVoiceData.h"
+#include "EnemyGrenadeVoice.h"
 
 #include "ClientEntitySystem.h"
 #include "Globals.h"
@@ -2078,8 +2079,20 @@ bool HasRecentNativeAudio(int entityIndex, int slot, const char * token)
     return found;
 }
 
+bool IsEnemyThrow(CEntityInstance * controller, int slot)
+{
+    if(!IsProjectileRadioSlot(slot) || !controller
+        || !MIRV_POV_FEATURE_ACTIVE("mute_enemy_grenade_radio")) return false;
+    auto * pov = GetStablePovController();
+    if(!pov || controller == pov) return false;
+    const int team = ResolveControllerTeam(controller);
+    const int povTeam = ResolveControllerTeam(pov);
+    return EnemyGrenadeVoice::OpposingTeam(team, povTeam);
+}
+
 void QueueSyntheticAudio(CEntityInstance * controller, int slot, const char * source)
 {
+    if(IsEnemyThrow(controller, slot)) return;
     if(!IsSyntheticAudioEnabled() || nullptr == controller || slot < 0
         || IsSuppressedRadioSlot(slot)) return;
     char cue[192] = {};
@@ -2691,12 +2704,18 @@ bool IsSuppressedSendAudioMessage(void * message)
 bool IsSuppressedRawAudioMessage(void * message)
 {
     char voice[192] = {};
-    return nullptr != message
-        && DecodeTaggedRadioField(
-            reinterpret_cast<unsigned char *>(message) + 0x48,
-            voice,
-            sizeof(voice))
-        && IsSuppressedRadioToken(voice);
+    if(!message) return false;
+    __try {
+        auto * data = static_cast<unsigned char *>(message);
+        if(!DecodeTaggedRadioField(data + 0x48, voice, sizeof(voice))) return false;
+        if(IsSuppressedRadioToken(voice)) return true;
+        const int index = *reinterpret_cast<int *>(data + 0x58);
+        // Never guess the adjacent player or default to the observer for muting.
+        auto * entity = index > 0 && index <= 0x7ffe ? GetEntityFromIndex(index) : nullptr;
+        return MirvPovRadio_MuteEnemyThrow(entity, voice);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
 }
 
 bool DecodeSendAudioToken(void * message, char * output, size_t outputSize)
@@ -2855,6 +2874,7 @@ __int64 __fastcall New_SendAudioEmitter(void * message)
     if(decoded) {
         strncpy_s(g_LastSendAudioToken, sizeof(g_LastSendAudioToken), token, _TRUNCATE);
         g_LastSendAudioTimeMs = GetTickCount64();
+        if(MirvPovRadio_MuteEnemyThrow(nullptr, token)) return 0;
         HandleSendAudioToken(token);
     }
     return nullptr != g_OrgSendAudioEmitter
@@ -2888,6 +2908,7 @@ __int64 __fastcall New_SendAudioParser(void * message)
     if(decoded) {
         strncpy_s(g_LastSendAudioToken, sizeof(g_LastSendAudioToken), token, _TRUNCATE);
         g_LastSendAudioTimeMs = GetTickCount64();
+        if(MirvPovRadio_MuteEnemyThrow(nullptr, token)) return 0;
         suppressOriginal = IsSuppressedRadioToken(token);
         HandleSendAudioToken(token);
     }
@@ -3011,6 +3032,7 @@ __int64 __fastcall New_SendAudioDispatch(void * owner, void * message)
     bool suppressOriginal = false;
     if(decoded) {
         strncpy_s(g_LastSendAudioToken, sizeof(g_LastSendAudioToken), token, _TRUNCATE);
+        if(MirvPovRadio_MuteEnemyThrow(nullptr, token)) return 0;
         suppressOriginal = IsSuppressedRadioToken(token);
         HandleSendAudioToken(token);
     } else {
@@ -3213,6 +3235,31 @@ void __fastcall New_RadioTextHandler(void * owner, void * message)
 }
 
 } // namespace
+
+bool MirvPovRadio_MuteEnemyThrow(CEntityInstance * source, const char * name)
+{
+    if(!name || !MIRV_POV_FEATURE_ACTIVE("mute_enemy_grenade_radio")) return false;
+    // Stock SAS and Phoenix cues use ct_smoke01 / t_smoke01, without "throw".
+    int voiceTeam = EnemyGrenadeVoice::CueTeam(name);
+    if(!voiceTeam && (strchr(name, '/') || strchr(name, '\\'))) {
+        char cue[192] = {};
+        if(NormalizeObservedVoiceCue(name, cue, sizeof(cue)))
+            voiceTeam = EnemyGrenadeVoice::CueTeam(cue);
+    }
+    int slot = 117; // Catalog matches are already confirmed grenade callouts.
+    if(!voiceTeam) {
+        if(!ContainsInsensitive(name, "radio") && !ContainsInsensitive(name, "voice")
+            && !ContainsInsensitive(name, "fireinthehole")) return false;
+        GetSoundRadioText(name, slot);
+        if(!IsProjectileRadioSlot(slot)) return false;
+    }
+    if(source && source->IsPlayerPawn()) source = GetControllerFromPawn(source);
+    if(source && source->IsPlayerController()) return IsEnemyThrow(source, slot);
+    if(!voiceTeam) return false;
+    auto * pov = GetStablePovController();
+    if(!pov) return false;
+    return EnemyGrenadeVoice::OpposingTeam(voiceTeam, ResolveControllerTeam(pov));
+}
 
 void MirvPovRadio_HandleEntityAdded(CEntityInstance * entity, int handle)
 {
