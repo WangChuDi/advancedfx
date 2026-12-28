@@ -6,6 +6,7 @@ namespace SOURCESDK { namespace CS2 { class IGameEvent; } }
 class CEntityInstance;
 
 void MirvPovRadio_Initialize(HMODULE clientDll);
+bool MirvPovRadio_MuteEnemyThrow(CEntityInstance * source, const char * name);
 void MirvPovRadio_HandleGameEvent(SOURCESDK::CS2::IGameEvent * event);
 void MirvPovRadio_HandleSoundEvent(CEntityInstance * sourcePawn, const char * soundName);
 void MirvPovRadio_HandleEntityAdded(CEntityInstance * entity, int handle);

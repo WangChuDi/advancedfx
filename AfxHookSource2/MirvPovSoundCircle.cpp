@@ -291,6 +291,17 @@ void __fastcall New_DoStartSoundEvent(void * soundOpGameSystem, void * netMessag
     } __except(EXCEPTION_EXECUTE_HANDLER) {
     }
 
+    if(eventHash && MIRV_POV_FEATURE_ACTIVE("mute_enemy_grenade_radio")) {
+        __try {
+            auto * events = GetSoundEventInterface();
+            if(events) {
+                auto getName = reinterpret_cast<GetSoundEventName_t>((*reinterpret_cast<void ***>(events))[2]);
+                if(getName && MirvPovRadio_MuteEnemyThrow(sourcePawn, getName(events, eventHash))) return;
+            }
+        } __except(EXCEPTION_EXECUTE_HANDLER) {
+            // Preserve the original sound if the event cannot be resolved.
+        }
+    }
     g_OrgDoStartSoundEvent(soundOpGameSystem, netMessage);
 
     if(!MIRV_POV_FEATURE_ACTIVE("soundcircle") || 0 == eventHash) return;
